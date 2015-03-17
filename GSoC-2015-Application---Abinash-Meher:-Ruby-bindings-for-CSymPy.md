@@ -1,0 +1,47 @@
+1. **Contact information.**  
+  Abinash Meher  
+  <abinashmeher999@gmail.com>  
+  [**@abinashmeher999**](https://github.com/abinashmeher999)  
+  IIT Kharagpur, India
+
+1. Why do you like Ruby, and why do you want to work on SciRuby?  
+  Ruby is so close to the natural language, that it becomes very easy to express my logic with a few lines of code. I was amazed when I saw a few samples of code that one cannot tell if it's a simple english sentence or a piece of ruby code. Thanks to [*'why's (poignant) guide to Ruby'*](http://mislav.uniqpath.com/poignant-guide/) for making learning the language just like reading a comic. If it weren't for it, I won't be as attached to ruby as I am today.
+    
+  I have used scientific libraries for python, and I know how easy they make working on a difficult project, where writing optimized code can divert your attention from the main problem statement. A library for these things comes to be of great help. One can use existing research without having to be a scientist for it! SciRuby does the same for ruby. Knowing how easy it is to code your logic in ruby, one can say that it's going to be very much used in the coming years. 
+ 
+  This is a very good opportunity to involved in such an endeavour at its early stages. Getting an opportunity to write some code, that you know is going to be used by many engineers and scientists. Ruby and a scientific library for it like SciRuby make a great combination. SciRuby will also help ruby gain popularity in the scientific community.
+
+1. What do you like about science and why? What area do you like best?  
+Science in itself is an attempt to explain the things in the universe.
+
+1. Describe your **experience** with the following: Ruby, C, C++, other languages.  
+
+
+1. Describe your **educational background** (school, degree plan, major, past degrees, research area, publications, etc.).  
+I am a second year undergraduate student in Department of Computer Science and Engineering. I am also a member of the software team of [Autonomous Ground Vehicle (AGV) Research Group](http://www.agv.iitkgp.ac.in/>), IIT Kharagpur where I have worked on Motion Planning and Machine Learning. I did my schooling from a  
+
+1. Have you offered any pull requests for SciRuby or contributed in other ways? **Please provide links**, if possible. Past contributions are not essential, but are highly recommended.
+  I started working on SciRuby pretty late. However, after I chose the project **Ruby bindings to the CSymPy C++ symbolic library** I tried to get started as soon as I can. I learnt ruby from scratch, which I think I needed, to get a good foundation. Apart from that because of some prior commitment, I couldn't give sufficient time to the project.
+  - [Merged] in csympy - [Added eval_double1 to .gitignore](https://github.com/sympy/csympy/pull/412) addressing issue [#411](https://github.com/sympy/csympy/issues/411)
+  - [Unmerged] in csympy - [Ruby wrappers initial file structure](https://github.com/sympy/csympy/pull/414) addressing issue [#413](https://github.com/sympy/csympy/issues/413)
+
+1. What **other commitments** do you have this summer aside from GSoC? What obstacles do you foresee this summer as far as contributing the full forty hours per week during the GSoC period?
+  - *5 Days* for [IISc Undergraduate Summer School on Computer Science](https://www.facebook.com/IISc.CSA.UGSummerSchool.2014) most probably from June 24 - 28.
+  - *6 Days* for [The 23rd Annual Intelligent Ground Vehicle Competition](http://www.igvc.org/) from June 5 - 8. (2 Days for travel)
+
+1. Please **propose a project** you would like to work on. Successful proposals will require advanced planning, communication with the project administrators and mentors, and likely a _great deal_ of research on specific methods for achieving your project goals (e.g., what algorithms will you use? What frameworks?). A good place to start is the [Ideas Page](https://github.com/SciRuby/sciruby/wiki/Google-Summer-of-Code-2014-Ideas). You should also consider lurking on our IRC channel (#sciruby on FreeNode). **Participation in listserv discussions is strongly recommended.**  
+
+Ruby bindings to the CSymPy C++ symbolic library  
+================================================  
+Timeline (tentative)
+--------------------
+
+
+1. What is one long-term vision for something you'd like scientific software to be able to do.  Think big picture, not necessarily realistic in the short term.
+
+1. What are your hobbies, aside from coding? **Tell us a little about yourself** that isn't reflected in the rest of your application. What do you want to do with your life (if you have any idea)?
+
+1. What else do you think we should have asked but didn't? **Propose a question of your own and answer it here.**
+
+1. **Bonus question:** One aim of the SciRuby foundation is to increase diversity in open source science software development.  How do we get more women interested in open source software development and science?
+  
