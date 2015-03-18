@@ -43,5 +43,7 @@ Timeline (tentative)
 
 1. What else do you think we should have asked but didn't? **Propose a question of your own and answer it here.**
 
-1. **Bonus question:** One aim of the SciRuby foundation is to increase diversity in open source science software development.  How do we get more women interested in open source software development and science?
+1. **Bonus question:** One aim of the SciRuby foundation is to increase diversity in open source science software development.  How do we get more women interested in open source software development and science?  
+  - Using gender neutral language
+  - Making the current women developers share their experience informally in social media
   
