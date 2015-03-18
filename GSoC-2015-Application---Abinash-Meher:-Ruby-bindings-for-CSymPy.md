@@ -20,7 +20,7 @@ Science in itself is an attempt to explain the things in the universe.
 1. Describe your **educational background** (school, degree plan, major, past degrees, research area, publications, etc.).  
 I am a second year undergraduate student in Department of Computer Science and Engineering. I am also a member of the software team of [Autonomous Ground Vehicle (AGV) Research Group](http://www.agv.iitkgp.ac.in/>), IIT Kharagpur where I have worked on Motion Planning and Machine Learning. I did my schooling from a  
 
-1. Have you offered any pull requests for SciRuby or contributed in other ways? **Please provide links**, if possible. Past contributions are not essential, but are highly recommended.
+1. Have you offered any pull requests for SciRuby or contributed in other ways? **Please provide links**, if possible. Past contributions are not essential, but are highly recommended.  
   I started working on SciRuby pretty late. However, after I chose the project **Ruby bindings to the CSymPy C++ symbolic library** I tried to get started as soon as I can. I learnt ruby from scratch, which I think I needed, to get a good foundation. Apart from that because of some prior commitment, I couldn't give sufficient time to the project.
   - [Merged] in csympy - [Added eval_double1 to .gitignore](https://github.com/sympy/csympy/pull/412) addressing issue [#411](https://github.com/sympy/csympy/issues/411)
   - [Unmerged] in csympy - [Ruby wrappers initial file structure](https://github.com/sympy/csympy/pull/414) addressing issue [#413](https://github.com/sympy/csympy/issues/413)
@@ -33,6 +33,13 @@ I am a second year undergraduate student in Department of Computer Science and E
 
 Ruby bindings to the CSymPy C++ symbolic library  
 ================================================  
+### Motivation ###
+The motivation was to have a computer algebra system for Ruby. At the beginning, the idea was to use ruby wrapper for sage which uses Pynac, based on GiNaC, because it is much faster.  
+However, from the benchmarks, CSymPy is much faster than Pynac. The reason Pynac is slower is probably because it uses Sage's GMP functionality. In case of CSymPy there is no Python being called from the C++ code. The code is entirely in C++. It is for this reason that there's no need to worry about any potential Python overhead. It also allows us to use it from other languages, with the help of wrappers.  
+Another option is to wrap GiNaC directly, but CSymPy also seems to be a bit faster than GiNaC itself by now. The code has been designed in such a way so that one can play with various data structures and really make sure the code is fast.  
+There is one small limitation. Compared to GiNaC, CSymPy is missing specialized polynomial
+manipulation and series expansion and pattern matching, all of which are being worked on and will get the functionality soon.  
+
 Timeline (tentative)
 --------------------
 
