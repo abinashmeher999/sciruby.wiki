@@ -42,7 +42,7 @@ manipulation and series expansion and pattern matching, all of which are being w
 
 Timeline (tentative)
 --------------------
-
+### Relevant Issues/ Discussions and References ###
 
 1. What is one long-term vision for something you'd like scientific software to be able to do.  Think big picture, not necessarily realistic in the short term.
 
