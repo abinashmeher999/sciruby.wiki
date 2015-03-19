@@ -9,13 +9,16 @@
     
   I have used scientific libraries for python, and I know how easy they make working on a difficult project, where writing optimized code can divert your attention from the main problem statement. A library for these things comes to be of great help. One can use existing research without having to be a scientist for it! SciRuby does the same for ruby. Knowing how easy it is to code your logic in ruby, one can say that it's going to be very much used in the coming years. 
  
-  This is a very good opportunity to involved in such an endeavour at its early stages. Getting an opportunity to write some code, that you know is going to be used by many engineers and scientists. Ruby and a scientific library for it like SciRuby make a great combination. SciRuby will also help ruby gain popularity in the scientific community.
+  This is a very good opportunity to involved in such an endeavour at its early stages. Getting an opportunity to write some code, that you know is going to be used by many engineers and scientists, is very exciting. Ruby and a scientific library for it like SciRuby make a great combination. SciRuby will also help ruby gain popularity in the scientific community.
 
 1. What do you like about science and why? What area do you like best?  
 Science in itself is an attempt to explain the things in the universe.
 
 1. Describe your **experience** with the following: Ruby, C, C++, other languages.  
-
+  **Ruby** : Started coding one month back. Comfortable in using the language, but not as much as in C++.  
+  **C/C++** : Have been coding in these languages for past 2 years, and have been exposed to most of the features. I am very much comfortable working in C++.  
+  **Java** : 6 months experience. I am fairly comfortable with Java. I have used this for completing assignments that also involve designing GUI.  
+  **Python** : Little experience. I can very well read python code, but can't write it as fluently as Ruby.  
 
 1. Describe your **educational background** (school, degree plan, major, past degrees, research area, publications, etc.).  
 I am a second year undergraduate student in Department of Computer Science and Engineering. I am also a member of the software team of [Autonomous Ground Vehicle (AGV) Research Group](http://www.agv.iitkgp.ac.in/>), IIT Kharagpur where I have worked on Motion Planning and Machine Learning. I did my schooling from a  
@@ -31,22 +34,35 @@ I am a second year undergraduate student in Department of Computer Science and E
 
 1. Please **propose a project** you would like to work on. Successful proposals will require advanced planning, communication with the project administrators and mentors, and likely a _great deal_ of research on specific methods for achieving your project goals (e.g., what algorithms will you use? What frameworks?). A good place to start is the [Ideas Page](https://github.com/SciRuby/sciruby/wiki/Google-Summer-of-Code-2014-Ideas). You should also consider lurking on our IRC channel (#sciruby on FreeNode). **Participation in listserv discussions is strongly recommended.**  
 
+-----------------------------------------------------------------------------------------------------
+
 Ruby bindings to the CSymPy C++ symbolic library  
 ================================================  
 ### Motivation ###
 The motivation was to have a computer algebra system for Ruby. At the beginning, the idea was to use ruby wrapper for sage which uses Pynac, based on GiNaC, because it is much faster.  
-However, from the benchmarks, CSymPy is much faster than Pynac. The reason Pynac is slower is probably because it uses Sage's GMP functionality. In case of CSymPy there is no Python being called from the C++ code. The code is entirely in C++. It is for this reason that there's no need to worry about any potential Python overhead. It also allows us to use it from other languages, with the help of wrappers.  
-Another option is to wrap GiNaC directly, but CSymPy also seems to be a bit faster than GiNaC itself by now. The code has been designed in such a way so that one can play with various data structures and really make sure the code is fast.  
-There is one small limitation. Compared to GiNaC, CSymPy is missing specialized polynomial
-manipulation and series expansion and pattern matching, all of which are being worked on and will get the functionality soon.  
+However, from the benchmarks, CSymPy is much faster than Pynac. The reason Pynac is slower is probably because it uses Sage's GMP functionality. In case of CSymPy there is no Python being called from the C++ code. The code is entirely in C++. It was for this reason that there's no need to worry about any potential Python overhead. It also allows us to use it from other languages, with the help of wrappers.  
+Another option was to wrap GiNaC directly, but CSymPy also seems to be a bit faster than GiNaC itself by now. The code has been designed in such a way so that one can play with various data structures and really make sure the code is fast.  
+There is one small limitation however. Compared to GiNaC, CSymPy is missing specialized polynomial
+manipulation and series expansion and pattern matching, all of which are being worked on and will get the functionality soon. Most part of it might get completed during this summer as part of GSoC projects.
+Execution
+---------
+### Tools I am going to use ###
+  
 
 Timeline (tentative)
 --------------------
 ### Relevant Issues/ Discussions and References ###
 
+--------------------------------------------------------------------------------------------------------
+
 1. What is one long-term vision for something you'd like scientific software to be able to do.  Think big picture, not necessarily realistic in the short term.
 
-1. What are your hobbies, aside from coding? **Tell us a little about yourself** that isn't reflected in the rest of your application. What do you want to do with your life (if you have any idea)?
+1. What are your hobbies, aside from coding? **Tell us a little about yourself** that isn't reflected in the rest of your application. What do you want to do with your life (if you have any idea)?  
+  I love tweaking, if that's a hobby. I have changed so many things with my Ubuntu system that a fresh install of Ubuntu feels like a completely different flavour of Linux. I love Linux and Ubuntu :heart:. I had dual-booted my system with Ubuntu and Windows(only for gaming :stuck_out_tongue_winking_eye:), but I feel more at home with Ubuntu. I also love playing badminton.  
+
+  My thought process is usually different from my friends. Sometimes I think a lot, and can be lost in contemplation, if not brought back to the real world. I keep getting ideas, and my friends usually ask me if I have any idea to work on. I bring new insight to the conversations. Incomplete knowledge fuels my curiosity.  
+
+  I also have this crazy idea, a vision more appropriately, that I want to realise in the future. I also think of making a job for me out of this idea and work full time. More like a startup.
 
 1. What else do you think we should have asked but didn't? **Propose a question of your own and answer it here.**
 
