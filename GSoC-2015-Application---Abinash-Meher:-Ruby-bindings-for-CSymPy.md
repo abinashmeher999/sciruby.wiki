@@ -62,6 +62,8 @@ abinashmeher999@JARVIS:~$ gem --version
 1.8.23
 abinashmeher999@JARVIS:~$ rake --version
 rake, version 10.0.4
+abinashmeher999@JARVIS:~$ rspec --version
+3.2.2
 abinashmeher999@JARVIS:~$ bundle --version
 Bundler version 1.3.5
 ```
