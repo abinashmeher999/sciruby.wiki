@@ -29,8 +29,10 @@ I am a second year undergraduate student in Department of Computer Science and E
   - [Unmerged] in csympy - [Ruby wrappers initial file structure](https://github.com/sympy/csympy/pull/414) addressing issue [#413](https://github.com/sympy/csympy/issues/413)
 
 1. What **other commitments** do you have this summer aside from GSoC? What obstacles do you foresee this summer as far as contributing the full forty hours per week during the GSoC period?
-  - *5 Days* for [IISc Undergraduate Summer School on Computer Science](https://www.facebook.com/IISc.CSA.UGSummerSchool.2014) most probably from June 24 - 28.
-  - *6 Days* for [The 23rd Annual Intelligent Ground Vehicle Competition](http://www.igvc.org/) from June 5 - 8. (2 Days for travel)
+  - *6 Days* for [The 23rd Annual Intelligent Ground Vehicle Competition](http://www.igvc.org/) from June 5 - 8. (2 Days for travel)  
+  - *5 Days* for [IISc Undergraduate Summer School on Computer Science](https://www.facebook.com/IISc.CSA.UGSummerSchool.2014) most probably from June 24 - 28.  
+
+  I am going to stay here at the college for the whole summer (except for a few days). I don't have any commitments at my home too. Although my college starts from 10th of July, I will still be able to contribute full time since there won't be any exams or tests. Apart from that I don't see any other obstacles. These, in a sense, are not obstacles but some engagements.
 
 1. Please **propose a project** you would like to work on. Successful proposals will require advanced planning, communication with the project administrators and mentors, and likely a _great deal_ of research on specific methods for achieving your project goals (e.g., what algorithms will you use? What frameworks?). A good place to start is the [Ideas Page](https://github.com/SciRuby/sciruby/wiki/Google-Summer-of-Code-2014-Ideas). You should also consider lurking on our IRC channel (#sciruby on FreeNode). **Participation in listserv discussions is strongly recommended.**  
 
@@ -46,11 +48,50 @@ There is one small limitation however. Compared to GiNaC, CSymPy is missing spec
 manipulation and series expansion and pattern matching, all of which are being worked on and will get the functionality soon. Most part of it might get completed during this summer as part of GSoC projects.
 Execution
 ---------
+- Use Ruby C API to write the wrappers
+- Make this a gem so it's easier to install
+- Add the functionality that the gem doesn't need csympy to be installed separately
+- Keep the functionality to compile the extensions separately
+
 ### Tools I am going to use ###
+  I am using a system dual-booted with Ubuntu 14.04.2 LTS and Windows 8.1. Following are the configurations on my machine  
+```bash
+abinashmeher999@JARVIS:~$ ruby --version
+ruby 1.9.3p484 (2013-11-22 revision 43786) [x86_64-linux]
+abinashmeher999@JARVIS:~$ gem --version
+1.8.23
+abinashmeher999@JARVIS:~$ rake --version
+rake, version 10.0.4
+abinashmeher999@JARVIS:~$ bundle --version
+Bundler version 1.3.5
+```
+I will be using vim as my primary text editor. Apart from that I will be using the following
+- **Rake**
+- **MakeMakefile**
+- **RSpec**
+- **Bundler**
   
 
 Timeline (tentative)
 --------------------
+
+#### Community Bonding period (27th April - 24th May) and Week 1, 2 and 3 ####
+
+  I don't know everybody yet, neither did I get enough time to know at least a few developers in the community before the application. This will be a great time to get to know everybody and the fellow students. My summer vacation will start from 29th of April and I can get up to speed by reading the documentation and getting to know the practices followed in the community. I will also use this time to read the documentation for the tools I will be using, so that I am aware of the best way to achieve the result and make informed decisions. 
+
+#### Week 4, 5, 6 and 7
+
+
+#### Week 8
+
+#### Week 9, 10 and 11
+
+#### Buffer Period and Week 12 and 13
+  - cleaning up the code, fixing bugs, documentation
+  - addition of more tests, examples
+  - getting the code ready for publication
+
+
 ### Relevant Issues/ Discussions and References ###
 
 --------------------------------------------------------------------------------------------------------
@@ -66,7 +107,10 @@ Timeline (tentative)
 
 1. What else do you think we should have asked but didn't? **Propose a question of your own and answer it here.**
 
-1. **Bonus question:** One aim of the SciRuby foundation is to increase diversity in open source science software development.  How do we get more women interested in open source software development and science?  
-  - Using gender neutral language
-  - Making the current women developers share their experience informally in social media
+1. **Bonus question:** One aim of the SciRuby foundation is to increase diversity in open source science software development.  How do we get more women interested in open source software development and science?
+    
+  - **Using gender neutral language**
+    
+  - **Making the current women developers share their experience informally in social media**  
+  If I want to 
   
