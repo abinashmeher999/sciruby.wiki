@@ -1,15 +1,15 @@
 1. **Contact information.**  
-  Abinash Meher  
-  <abinashmeher999@gmail.com>  
-  [**@abinashmeher999**](https://github.com/abinashmeher999)  
-  IIT Kharagpur, India
+  *Name* : [Abinash Meher](http://abinashmeher.me/)   
+  *Email* : <abinashmeher999@gmail.com>   
+  *GitHub user ID* : [**@abinashmeher999**](https://github.com/abinashmeher999)  
+  *Location* : [IIT Kharagpur, India](http://iitkgp.ac.in/)
 
 1. Why do you like Ruby, and why do you want to work on SciRuby?  
   Ruby is so close to the natural language, that it becomes very easy to express my logic with a few lines of code. I was amazed when I saw a few samples of code that one cannot tell if it's a simple english sentence or a piece of ruby code. Thanks to [*'why's (poignant) guide to Ruby'*](http://mislav.uniqpath.com/poignant-guide/) for making learning the language just like reading a comic. If it weren't for it, I won't be as attached to ruby as I am today.
     
   I have used scientific libraries for python, and I know how easy they make working on a difficult project, where writing optimized code can divert your attention from the main problem statement. A library for these things comes to be of great help. One can use existing research without having to be a scientist for it! SciRuby does the same for ruby. Knowing how easy it is to code your logic in ruby, one can say that it's going to be very much used in the coming years. 
  
-  This is a very good opportunity to involved in such an endeavour at its early stages. Getting an opportunity to write some code, that you know is going to be used by many engineers and scientists, is very exciting. Ruby and a scientific library for it like SciRuby make a great combination. SciRuby will also help ruby gain popularity in the scientific community.
+  This is a very good opportunity to involved in such an endeavour at its early stages. Getting an opportunity to write some code, that you know is going to be used by many engineers and scientists, is very exciting. Ruby and a scientific library for it like SciRuby make a great combination. SciRuby will also help ruby gain popularity in the scientific community. Not only SciRuby, but I also get to work with CSymPy too. Very few get the chance to work with two organisations in a single GSoC.  
 
 1. What do you like about science and why? What area do you like best?  
 Science in itself is an attempt to explain the things in the universe.
@@ -29,7 +29,7 @@ I am a second year undergraduate student in Department of Computer Science and E
   - [Unmerged] in csympy - [Ruby wrappers initial file structure](https://github.com/sympy/csympy/pull/414) addressing issue [#413](https://github.com/sympy/csympy/issues/413)
 
 1. What **other commitments** do you have this summer aside from GSoC? What obstacles do you foresee this summer as far as contributing the full forty hours per week during the GSoC period?
-  - *6 Days* for [The 23rd Annual Intelligent Ground Vehicle Competition](http://www.igvc.org/) from June 5 - 8. (2 Days for travel)  
+  - *7 Days* for [The 23rd Annual Intelligent Ground Vehicle Competition](http://www.igvc.org/) from June 5 - 8. (3 Days for travel making it from 3 to 9)  
   - *5 Days* for [IISc Undergraduate Summer School on Computer Science](https://www.facebook.com/IISc.CSA.UGSummerSchool.2014) most probably from June 24 - 28.  
 
   I am going to stay here at the college for the whole summer (except for a few days). I don't have any commitments at my home too. Although my college starts from 10th of July, I will still be able to contribute full time since there won't be any exams or tests. Apart from that I don't see any other obstacles. These, in a sense, are not obstacles but some engagements.
@@ -56,7 +56,8 @@ while running Ruby tests (which we will be adding whatever tool we use). Here ma
   Currently all the python wrappers are in a folder `csympy` under the root folder. The idea is to keep all the wrapper code at a single place, i.e. inside the `src` in separate folders like `src/c`, `src/python` and `src/ruby`. The same logic can be applied to other languages later like `src/julia`, etc.  
   Each folder can then be configured to a ready to install package like the python wrappers as a pip-package and the ruby wrappers as a gem.  
 
-
+3. ***Exposing the C++ functions with `extern`***
+  Ruby provides interfacing to only C functions. For that
 
 - Use Ruby C API to write the wrappers
 - Make this a gem so it's easier to install
@@ -76,12 +77,15 @@ abinashmeher999@JARVIS:~$ rspec --version
 3.2.2
 abinashmeher999@JARVIS:~$ bundle --version
 Bundler version 1.3.5
+abinashmeher999@JARVIS:~$ rdoc --version
+rdoc 3.9.5
 ```
 I will be using vim as my primary text editor. Apart from that I will be using the following
 - **Rake**
 - **MakeMakefile**
 - **RSpec**
-- **Bundler**
+- **Bundler**  
+- **RDoc**
   
 
 Timeline (tentative)
@@ -91,17 +95,28 @@ Timeline (tentative)
 
   I don't know everybody yet, neither did I get enough time to know at least a few developers in the community before the application. This will be a great time to get to know everybody and the fellow students. My summer vacation will start from 29th of April and I can get up to speed by reading the documentation and getting to know the practices followed in the community. I will also use this time to read the documentation for the tools I will be using, so that I am aware of the best way to achieve the result and make informed decisions. 
 
-#### Week 4, 5, 6 and 7
+#### Week 4 
+  - Writing the C wrappers with `extern`.
 
+#### Week 5, 6 and 7
+  - Writing the source code for the wrappers.
+  - Documenting it on the go.
 
 #### Week 8
+  - Reviewing what was done in week 4, 5, 6 and 7
 
-#### Week 9, 10 and 11
+#### Testing and Week 9 and 10
+  - Writing and carrying out tests using RSpec
+  - Might need to go back to make some changes to accommodate the coding style in ruby
+
+#### Week 11
+  - Packaging the code
+  - Make it ready for publication
 
 #### Buffer Period and Week 12 and 13
   - cleaning up the code, fixing bugs, documentation
-  - addition of more tests, examples
-  - getting the code ready for publication
+  - addition of more tests, examples and everything that's pending
+  - Make sure the installation works on all systems
 
 
 ### Relevant Issues/ Discussions and References ###
@@ -119,10 +134,10 @@ Timeline (tentative)
 
 1. What else do you think we should have asked but didn't? **Propose a question of your own and answer it here.**
 
-1. **Bonus question:** One aim of the SciRuby foundation is to increase diversity in open source science software development.  How do we get more women interested in open source software development and science?
-    
-  - **Using gender neutral language**
-    
-  - **Making the current women developers share their experience informally in social media**  
-  If I want to 
-  
+1. **Bonus question:** One aim of the SciRuby foundation is to increase diversity in open source science software development.  How do we get more women interested in open source software development and science?  
+  It is funny that there was a time when software design and programming were considered women's work and men were associated with hardware, engineers that built computers. But ironically, things have taken a huge turn and now there is a wider gender gap in the industry. But women did do good in software. The first computer programmer was a woman, Ada Lovelace! They sure are competent, and sometimes even better that the male counterparts. So, the question is what is keeping women away from open source software development?  
+  Much of it can be attributed to the expectations that our society has imposed on us. The stereotypes, and the way the kids are upbrought. Even the media, has played a huge role in partially categorising jobs. Even parents play a huge role in the career decision.  
+  Where making a difference seems difficult, what we *can* do is create an environment as welcoming as possible for everyone. A few things we can do are:  
+  - **Using gender neutral language**  
+    In our conversations, we avoid use of words that in any way imply that it's being addressed to a guy or a girl. Even if a situation arises, we can use words like '(s)he' or ['xe'](http://en.wiktionary.org/wiki/xe)( if we feel like being nerdy).
+  - **Encourage the current women developers share their experience informally in social media**  
