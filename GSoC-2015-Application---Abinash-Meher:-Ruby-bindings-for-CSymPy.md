@@ -57,12 +57,13 @@ while running Ruby tests (which we will be adding whatever tool we use). Here ma
   Each folder can then be configured to a ready to install package like the python wrappers as a pip-package and the ruby wrappers as a gem.  
 
 3. ***Exposing the C++ functions with `extern`***
-  Ruby provides interfacing to only C functions. For that
+  Ruby provides interfacing to only C functions. For that we need to expose the C++ code through `extern`. The functions can now be called from C. It needs to be done to use the C API of Ruby.
 
-- Use Ruby C API to write the wrappers
-- Make this a gem so it's easier to install
-- Add the functionality that the gem doesn't need csympy to be installed separately
-- Keep the functionality to compile the extensions separately
+4. ***Writing the extensions***
+  I will be following the documentation for this from [README.EXT](https://github.com/ruby/ruby/blob/trunk/README.EXT). Also the [Chris Lalance's blog](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html).
+
+5. ***Making this a gem***  
+  So that it's easier to install. User will have the choice if he wants to install along with csympy or only the wrappers. A check can be included to automate this. Also a functionality to compile the extensions separately.
 
 ### Tools I am going to use ###
   I am using a system dual-booted with Ubuntu 14.04.2 LTS and Windows 8.1. Following are the configurations on my machine  
@@ -81,11 +82,14 @@ abinashmeher999@JARVIS:~$ rdoc --version
 rdoc 3.9.5
 ```
 I will be using vim as my primary text editor. Apart from that I will be using the following
-- **Rake**
-- **MakeMakefile**
-- **RSpec**
+- **Rake-compiler**  
+  rake-compiler is a set of rake tasks for automating extension building. Rake eases the process of making extensions by its `'rake/extensiontask'`. If a proper project structure is followed, generating extensions requires only a few lines of code.
+- **RSpec**  
+  RSpec tests it the way a developer would like it to, to make sure all works as he intended them. More like the unit tests. Whereas, Cucumber tests it the way a client/consumer would expect from the software. Like the integration tests. Most of the places, people suggest that both go hand in hand. But since the underlying C++ code is tested elsewhere, integration testing won't be needed.
 - **Bundler**  
-- **RDoc**
+  Bundler provides a consistent environment for Ruby projects by tracking and installing the exact gems and versions that are needed. It ensures that the gems you need are present in development, staging, and production.  
+- **RDoc**  
+  For documentation of code and tests.
   
 
 Timeline (tentative)
