@@ -123,7 +123,8 @@ Timeline (tentative)
 
 --------------------------------------------------------------------------------------------------------
 
-1. What is one long-term vision for something you'd like scientific software to be able to do.  Think big picture, not necessarily realistic in the short term.
+1. What is one long-term vision for something you'd like scientific software to be able to do.  Think big picture, not necessarily realistic in the short term. 
+  A time when the software is so intelligent that the programmer/user need not worry about anything other than the algorithm (s)he is going to use. Nothing like what platform will it run on, how large values can it handle, what are the data structures it is going to use, 
 
 1. What are your hobbies, aside from coding? **Tell us a little about yourself** that isn't reflected in the rest of your application. What do you want to do with your life (if you have any idea)?  
   I love tweaking, if that's a hobby. I have changed so many things with my Ubuntu system that a fresh install of Ubuntu feels like a completely different flavour of Linux. I love Linux and Ubuntu :heart:. I had dual-booted my system with Ubuntu and Windows(only for gaming :stuck_out_tongue_winking_eye:), but I feel more at home with Ubuntu. I also love playing badminton.  
