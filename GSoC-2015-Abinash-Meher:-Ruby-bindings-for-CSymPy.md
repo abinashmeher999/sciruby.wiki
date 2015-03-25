@@ -16,12 +16,86 @@ while running Ruby tests (which we will be adding whatever tool we use). Here ma
   Currently all the python wrappers are in a folder `csympy` under the root folder. The idea is to keep all the wrapper code at a single place, i.e. inside the `src` in separate folders like `src/c`, `src/python` and `src/ruby`. The same logic can be applied to other languages later like `src/julia`, etc.  
   Each folder can then be configured to a ready to install package like the python wrappers as a pip-package and the ruby wrappers as a gem.  
 
-3. ***Exposing the C++ functions with `extern`***
-  Ruby provides interfacing to only C functions. For that we need to expose the C++ code through `extern`. The functions can now be called from C. It needs to be done to use the C API of Ruby.
+3. ***Exposing the C++ functions to C with `extern "C"`***  
+  Ruby provides interfacing to only C functions. For that we need to expose the C++ code through `extern`. The functions can now be called from C. 
+First we need a C++ class, using one header file (Test.hpp)
+```cpp
+//File: Test.hpp
+class Test {
+    public:
+        void testfunc();
+        Test(int i);
 
-4. ***Writing the extensions***
+    private:
+        int testint;
+};
+```  
+and one implementation file (Test.cpp)
+```cpp
+//File: Test.cpp
+#include <iostream>
+#include "Test.hpp"
+
+using namespace std;
+
+Test::Test(int i) {
+    this->testint = i;
+}
+
+void Test::testfunc() {
+    cout << "test " << this->testint << endl;
+}
+```
+This is just basic C++ code.
+
+Then we need some glue code. This code is something in-between C and C++. Again, we got one header file (TestWrapper.h, just .h as it doesn't contain any C++ code)
+```cpp
+//File: TestWrapper.h
+typedef void CTest;
+
+#ifdef __cplusplus
+extern "C" {
+#endif
+
+CTest * test_new(int i);
+void test_testfunc(const CTest *t);
+void test_delete(CTest *t);
+#ifdef __cplusplus
+}
+#endif
+```
+and the function implementations (TestWrapper.cc, .cc as it contains C++ code):
+```cpp
+//File: TestWrapper.cc
+#include "TestWrapper.h"
+#include "Test.hh"
+
+extern "C" {
+
+    CTest * test_new(int i) {
+        Test *t = new Test(i);
+
+        return (CTest *)t;
+    }
+
+    void test_testfunc(const CTest *test) {
+        Test *t = (Test *)test;
+        t->testfunc();
+    }
+
+    void test_delete(CTest *test) {
+        Test *t = (Test *)test;
+
+        delete t;
+    }
+}
+```  
+
+4. ***Writing the extensions***  
   I will be following the documentation for this from [README.EXT](https://github.com/ruby/ruby/blob/trunk/README.EXT). Also the [Chris Lalance's blog](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html).
 
+5. ***Data structures in CSymPy***  
+  `std::vector` and `std::map`
 5. ***Making this a gem***  
   So that it's easier to install. User will have the choice if he wants to install along with csympy or only the wrappers. A check can be included to automate this. Also a functionality to compile the extensions separately.
 
@@ -41,7 +115,7 @@ Bundler version 1.3.5
 abinashmeher999@JARVIS:~$ rdoc --version
 rdoc 3.9.5
 ```
-I will be using vim as my primary text editor. Apart from that I will be using the following
+I am using RVM to manage the ruby versions in my system. Besides that, I will be using vim as my primary text editor. Apart from that I will be using the following
 - **Rake-compiler**  
   rake-compiler is a set of rake tasks for automating extension building. Rake eases the process of making extensions by its `'rake/extensiontask'`. If a proper project structure is followed, generating extensions requires only a few lines of code.
 - **RSpec**  
