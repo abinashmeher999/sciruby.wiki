@@ -74,7 +74,6 @@ extern "C" {
 
     CTest * test_new(int i) {
         Test *t = new Test(i);
-
         return (CTest *)t;
     }
 
@@ -85,7 +84,6 @@ extern "C" {
 
     void test_delete(CTest *test) {
         Test *t = (Test *)test;
-
         delete t;//TODO: static cast this
     }
 }
@@ -94,12 +92,37 @@ extern "C" {
 4. ***Writing the extensions***  
   I will be following the documentation for this from [README.EXT](https://github.com/ruby/ruby/blob/trunk/README.EXT). Also the [Chris Lalance's blog](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html).
 
-5. ***Data structures in CSymPy***  
+5. ***`mkmf` and `extconf.rb`***
+  ```ruby
+require 'mkmf'
+
+#Gives the ability to easily use alternate compilers to build the extension
+RbConfig::MAKEFILE_CONFIG['CC'] = ENV['CC'] if ENV['CC']
+
+extension_name = 'csympy'
+
+#Check to see if the csympy library required to build this extension exists.
+#Typically, we would want to use libcsympy installed, including the header files
+unless pkg_config('libcsympy')
+        raise "libcsympy not found"
+end
+
+have_func('useful_function', 'libcsympy/lib.h')#if found, will define a HAVE_USEFUL_FUNCTION in extconf.h
+have_type('useful_type', 'libcsympy/lib.h')#if found, will define a HAVE_TYPE_USEFUL_TYPE in extconf.h
+
+#creates the header file extconf.h, based on the results from all of the previous have_*() functions.
+#The extconf.h file will be included by all of the C files in the project 
+#to gain access to the HAVE_* macros that extconf defines.
+create_header
+
+create_makefile(extension_name)
+```
+6. ***Data structures in CSymPy***  
   `std::vector` and `std::map`  
 
-6. ***Garbage Collection***
+7. ***Garbage Collection***
   
-7. ***Making this a gem***  
+8. ***Making this a gem***  
   So that it's easier to install. User will have the choice if he wants to install along with csympy or only the wrappers. A check can be included to automate this. Also a functionality to compile the extensions separately.
 
 ### Tools I am going to use ###
