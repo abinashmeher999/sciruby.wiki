@@ -149,7 +149,7 @@ I am using RVM to manage the ruby versions in my system. Besides that, I will be
 - **Bundler**  
   Bundler provides a consistent environment for Ruby projects by tracking and installing the exact gems and versions that are needed. It ensures that the gems you need are present in development, staging, and production.  
 - **RDoc**  
-  For documentation of code and tests.
+  For documentation of code and tests. I would also like to look into to generate ri(ruby interactive) documentation if time permits.
   
 
 Timeline (tentative)
