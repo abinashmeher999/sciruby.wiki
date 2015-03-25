@@ -19,7 +19,7 @@ while running Ruby tests (which we will be adding whatever tool we use). Here ma
 3. ***Exposing the C++ functions to C with `extern "C"`***  
   Ruby provides interfacing to only C functions. For that we need to expose the C++ code through `extern`. The functions can now be called from C. 
 First we need a C++ class, using one header file (Test.hpp)
-```cpp
+  ```cpp
 //File: Test.hpp
 class Test {
     public:
@@ -30,8 +30,8 @@ class Test {
         int testint;
 };
 ```  
-and one implementation file (Test.cpp)
-```cpp
+  and one implementation file (Test.cpp)
+  ```cpp
 //File: Test.cpp
 #include <iostream>
 #include "Test.hpp"
@@ -46,10 +46,10 @@ void Test::testfunc() {
     cout << "test " << this->testint << endl;
 }
 ```
-This is just basic C++ code.
+  This is just basic C++ code.
 
-Then we need some glue code. This code is something in-between C and C++. Again, we got one header file (TestWrapper.h, just .h as it doesn't contain any C++ code)
-```cpp
+  Then we need some glue code. This code is something in-between C and C++. Again, we got one header file (TestWrapper.h, just .h as it doesn't contain any C++ code)
+  ```cpp
 //File: TestWrapper.h
 typedef void CTest;
 
@@ -64,8 +64,8 @@ void test_delete(CTest *t);
 }
 #endif
 ```
-and the function implementations (TestWrapper.cc, .cc as it contains C++ code):
-```cpp
+  and the function implementations (TestWrapper.cc, .cc as it contains C++ code):
+  ```cpp
 //File: TestWrapper.cc
 #include "TestWrapper.h"
 #include "Test.hh"
@@ -86,7 +86,7 @@ extern "C" {
     void test_delete(CTest *test) {
         Test *t = (Test *)test;
 
-        delete t;
+        delete t;//TODO: static cast this
     }
 }
 ```  
@@ -95,8 +95,11 @@ extern "C" {
   I will be following the documentation for this from [README.EXT](https://github.com/ruby/ruby/blob/trunk/README.EXT). Also the [Chris Lalance's blog](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html).
 
 5. ***Data structures in CSymPy***  
-  `std::vector` and `std::map`
-5. ***Making this a gem***  
+  `std::vector` and `std::map`  
+
+6. ***Garbage Collection***
+  
+7. ***Making this a gem***  
   So that it's easier to install. User will have the choice if he wants to install along with csympy or only the wrappers. A check can be included to automate this. Also a functionality to compile the extensions separately.
 
 ### Tools I am going to use ###
@@ -129,23 +132,32 @@ I am using RVM to manage the ruby versions in my system. Besides that, I will be
 Timeline (tentative)
 --------------------
 
-#### Community Bonding period (27th April - 24th May) and Week 1, 2 and 3 ####
+#### Community Bonding period (27th April - 24th May) and Week 1 ####
 
   I don't know everybody yet, neither did I get enough time to know at least a few developers in the community before the application. This will be a great time to get to know everybody and the fellow students. My summer vacation will start from 29th of April and I can get up to speed by reading the documentation and getting to know the practices followed in the community. I will also use this time to read the documentation for the tools I will be using, so that I am aware of the best way to achieve the result and make informed decisions. 
 
-#### Week 4 
+#### Week 2 
   - Writing the C wrappers with `extern`.
 
-#### Week 5, 6 and 7
-  - Writing the source code for the wrappers.
-  - Documenting it on the go.
+#### Week 3 
 
+#### Week 4 
+
+#### Week 5
+  - Writing the source code for the wrappers.
+  - Documenting it on the go. 
+ 
+#### Week 6
+
+#### Week 7
+  
 #### Week 8
   - Reviewing what was done in week 4, 5, 6 and 7
 
-#### Testing and Week 9 and 10
+#### Testing and Week 9
   - Writing and carrying out tests using RSpec
   - Might need to go back to make some changes to accommodate the coding style in ruby
+#### Week 10 
 
 #### Week 11
   - Packaging the code
