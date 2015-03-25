@@ -29,7 +29,7 @@ while running Ruby tests (which we will be adding whatever tool we use). Here ma
   I am using a system dual-booted with Ubuntu 14.04.2 LTS and Windows 8.1. Following are the configurations on my machine  
 ```bash
 abinashmeher999@JARVIS:~$ ruby --version
-ruby 1.9.3p484 (2013-11-22 revision 43786) [x86_64-linux]
+ruby 2.0.0p481 (2014-05-08 revision 45883) [x86_64-linux]
 abinashmeher999@JARVIS:~$ gem --version
 1.8.23
 abinashmeher999@JARVIS:~$ rake --version
