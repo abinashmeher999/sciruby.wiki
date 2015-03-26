@@ -18,7 +18,7 @@ while running Ruby tests (which we will be adding whatever tool we use). Here ma
 
 3. ***Exposing the C++ functions to C with `extern "C"`***  
   Ruby provides interfacing to only C functions. For that we need to expose the C++ code through `extern`. The functions can now be called from C. 
-First we need a C++ class, using one header file (Test.hpp)
+Let's take an example C++ class, using one header file (Test.hpp) for demonstration
   ```cpp
 //File: Test.hpp
 class Test {
@@ -46,9 +46,9 @@ void Test::testfunc() {
     cout << "test " << this->testint << endl;
 }
 ```
-  This is just basic C++ code.
+  This is how csympy is structured, C++ code that does the actual job.
 
-  Then we need some glue code. This code is something in-between C and C++. Again, we got one header file (TestWrapper.h, just .h as it doesn't contain any C++ code)
+  We will have some glue code. This code is something in-between C and C++. Again, we will have one header file (TestWrapper.h, just .h as it doesn't contain any C++ code)
   ```cpp
 //File: TestWrapper.h
 typedef void CTest;
@@ -88,11 +88,13 @@ extern "C" {
     }
 }
 ```  
+  These are the wrappers that expose the C++ functions to C.
 
 4. ***Writing the extensions***  
   I will be following the documentation for this from [README.EXT](https://github.com/ruby/ruby/blob/trunk/README.EXT). Also the [Chris Lalance's blog](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html).
 
 5. ***`mkmf` and `extconf.rb`***
+  The extconf.rb configures a Makefile that will build our extension based. The extconf.rb must check for the necessary functions, macros and shared libraries your extension depends upon. The extconf.rb must exit with an error if any of these are missing. It `require`s the `mkmf` or the MakeMakefile module for that matter.
   ```ruby
 require 'mkmf'
 
