@@ -91,7 +91,8 @@ extern "C" {
   These are the wrappers that expose the C++ functions to C.
 
 4. ***Writing the extensions***  
-  I will be following the documentation for this from [README.EXT](https://github.com/ruby/ruby/blob/trunk/README.EXT). Also the [Chris Lalance's blog](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html).
+  I will be following the documentation for this from [README.EXT](https://github.com/ruby/ruby/blob/trunk/README.EXT). Also the [Chris Lalance's blog](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html).  
+  
 
 5. ***`mkmf` and `extconf.rb`***
   The extconf.rb configures a Makefile that will build our extension based. The extconf.rb must check for the necessary functions, macros and shared libraries your extension depends upon. The extconf.rb must exit with an error if any of these are missing. It `require`s the `mkmf` or the MakeMakefile module for that matter.
@@ -231,5 +232,5 @@ Timeline (tentative)
 
 ### Relevant Issues/ Discussions and References ###
 
---------------------------------------------------------------------------------------------------------
-[1]: http://docs.ruby-lang.org/en/2.0.0/README_EXT.html
+--------------------------------------------------------------------------------------------------------  
+http://docs.ruby-lang.org/en/2.0.0/README_EXT.html
