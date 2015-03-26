@@ -27,6 +27,7 @@ I am a second year undergraduate student in Department of Computer Science and E
   I started working on SciRuby pretty late. However, after I chose the project **Ruby bindings to the CSymPy C++ symbolic library** I tried to get started as soon as I can. I learnt ruby from scratch, which I think I needed, to get a good foundation. Apart from that because of some prior commitment, I couldn't give sufficient time to the project.
   - [Merged] in csympy - [Added eval_double1 to .gitignore](https://github.com/sympy/csympy/pull/412) addressing issue [#411](https://github.com/sympy/csympy/issues/411)
   - [Unmerged] in csympy - [Ruby wrappers initial file structure](https://github.com/sympy/csympy/pull/414) addressing issue [#413](https://github.com/sympy/csympy/issues/413)
+  - [Merged] in mdarray - [Added test for method `det` from `MDMatrix`](https://github.com/rbotafogo/mdarray/pull/17) addressing issue [#11](https://github.com/rbotafogo/mdarray/issues/11) 
 
 1. What **other commitments** do you have this summer aside from GSoC? What obstacles do you foresee this summer as far as contributing the full forty hours per week during the GSoC period?
   - *7 Days* for [The 23rd Annual Intelligent Ground Vehicle Competition](http://www.igvc.org/) from June 5 - 8. (3 Days for travel making it from 3 to 9)  
@@ -34,8 +35,7 @@ I am a second year undergraduate student in Department of Computer Science and E
 
   I am going to stay here at the college for the whole summer (except for a few days). I don't have any commitments at my home too. Although my college starts from 10th of July, I will still be able to contribute full time since there won't be any exams or tests. Apart from that I don't see any other obstacles. These, in a sense, are not obstacles but some engagements.
 
-1. Please **propose a project** you would like to work on. Successful proposals will require advanced planning, communication with the project administrators and mentors, and likely a _great deal_ of research on specific methods for achieving your project goals (e.g., what algorithms will you use? What frameworks?). A good place to start is the [Ideas Page](https://github.com/SciRuby/sciruby/wiki/Google-Summer-of-Code-2014-Ideas). You should also consider lurking on our IRC channel (#sciruby on FreeNode). **Participation in listserv discussions is strongly recommended.**  
-
+1. Please **propose a project** you would like to work on.  
 -----------------------------------------------------------------------------------------------------
 
 Ruby bindings to the CSymPy C++ symbolic library  
@@ -63,8 +63,8 @@ Let's take an example C++ class, using one header file (Test.hpp) for demonstrat
 //File: Test.hpp
 class Test {
     public:
-        void testfunc();
-        Test(int i);
+        int testfunc();
+        Test();
 
     private:
         int testint;
@@ -78,12 +78,12 @@ class Test {
 
 using namespace std;
 
-Test::Test(int i) {
-    this->testint = i;
+Test::Test() {
+    this->testint = rand()%1000 ;
 }
 
-void Test::testfunc() {
-    cout << "test " << this->testint << endl;
+int Test::testfunc() {
+    return this->testint;
 }
 ```
   This is how csympy is structured, C++ code that does the actual job.
@@ -91,14 +91,16 @@ void Test::testfunc() {
   We will have some glue code. This code is something in-between C and C++. Again, we will have one header file (TestWrapper.h, just .h as it doesn't contain any C++ code)
   ```cpp
 //File: TestWrapper.h
+#include <ruby.h>
 typedef void CTest;
 
 #ifdef __cplusplus
 extern "C" {
 #endif
 
-CTest * test_new(int i);
-void test_testfunc(const CTest *t);
+static VALUE test_alloc(VALUE self);
+static VALUE test_initialize(VALUE self)
+static VALUE test_testfunc(VALUE self);
 void test_delete(CTest *t);
 #ifdef __cplusplus
 }
@@ -108,30 +110,63 @@ void test_delete(CTest *t);
   ```cpp
 //File: TestWrapper.cc
 #include "TestWrapper.h"
-#include "Test.hh"
+#include "Test.hpp"
 
 extern "C" {
 
-    CTest * test_new(int i) {
-        Test *t = new Test(i);
-        return (CTest *)t;
-    }
-
-    void test_testfunc(const CTest *test) {
-        Test *t = (Test *)test;
-        t->testfunc();
-    }
-
     void test_delete(CTest *test) {
-        Test *t = (Test *)test;
-        delete t;//TODO: static cast this
+        Test *t = static_cast<Test *>(test);
+        delete t;
+    }
+
+    static VALUE test_alloc(VALUE self) {
+        Test *data = new Test();
+        data = static_cast<CTest *>(data);
+        return Data_Wrap_Struct(self, NULL, test_delete, data);
+    }
+
+    static VALUE test_testfunc(VALUE self) {
+        Test * data;
+        Data_Get_Struct(self,Test,data);
+        return INT2NUM(data->testfunc());
+    }
+
+    static VALUE test_initialize(VALUE self) {
+        //nothing to do in this case
+        return self;
     }
 }
 ```  
   These are the wrappers that expose the C++ functions to C.
 
-4. ***Writing the extensions***  
-  I will be following the documentation for this from [README.EXT](https://github.com/ruby/ruby/blob/trunk/README.EXT). Also the [Chris Lalance's blog](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html).  
+4. ***Writing the extensions with Ruby C API***  
+  Since the Ruby interpreter is implemented in C, its API can be used. This is called the Ruby C API. It can be accessed with the inclusion of a single file `#include <ruby.h>`.  
+> "Everything you can do in Ruby, you can also do using [the] C API"
+
+  ruby.h contains all the datatypes, C functions and MACRO definitions to be able to interface C/C++ with Ruby.  
+  Every Ruby type/class is a `VALUE` C type. VALUE is a just a `uintptr_t` C type, or `void*` to simplify things. There is also another type representing Ruby symbols (like `:my_symbol`), this is the C type `ID`. Ruby C API also defines a bunch of handful C constants defining standard Ruby objects.  
+  There are macros defined to convert the C types to the ruby types. Rest all are C functions that define modules, classes, and their instance and class methods. There are also functions to raise exceptions.  
+  With some more effort, even threading can be implemented.  
+  See [The Definitive Guide to Ruby's C API](http://silverhammermba.github.io/emberb/c/) for more details.  
+  For example, doing this for the `Test` class we get.  
+  ```cpp
+  //File: ruby_TestWrapper.c
+  #include <ruby.h>
+  #include "TestWrapper.h"
+
+  static VALUE m_testmodule;
+  static VALUE c_test;
+
+  void Init_testmodule() {  //this is called when we call require 'testmodule' in ruby
+      m_testmodule = rb_define_module("TestModule");
+      c_test = rb_define_class_under(m_testmodule,"Test",rb_cObject);
+
+      rb_define_alloc_func(c_test, test_new);
+      rb_define_method(c_test, "initialize", test_initialize, 0);
+      rb_define_method(c_test, "testfunc", test_testfunc, 0);
+  }
+  ```
+I will be following the documentation for this from [README.EXT](https://github.com/ruby/ruby/blob/trunk/README.EXT). Also the [Chris Lalance's blog](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html).  
   
 
 5. ***`mkmf` and `extconf.rb`***
@@ -201,7 +236,7 @@ works fine without write barriers in extension libraries. However, caring about 
   We will have to find a way to make this work with the `RCP` either the csympy implementation or `Teuchos` one.
 
 9. ***Ruby Interface***  
-  This is a crucial factor when it comes to writing a library for ruby. This project may not involve writing complete library but also it doesn't involve writing only the extensions. This also incorporates designing a proper interface that suits the style of coding in Ruby. Again, this can't be achieved at once, but will require feedback from people who use the wrappers. I would like to have the wrappers have a rubyish interface. However, This is a long term process. My first goal would be to clone the C++ wrappers as faithfully as I can, and then second would be to improve upon the base design, incorporating things like blocks, procs, mixins, etc. that are characteristic of ruby. The latter might require writing additional classes. For the time being, I will follow the ruby convention of naming the methods and variables (e.g. ending with `?`, etc.).  
+  This is a crucial factor when it comes to writing a library for ruby. This project may not involve writing complete library but also it doesn't involve writing only the extensions. This also incorporates designing a proper interface that suits the style of coding in Ruby. Again, this can't be achieved at once, but will require feedback from people who use the wrappers. I would like to have the wrappers have a rubyish interface. However, This is a long term process. My first goal would be to clone the C++ wrappers as faithfully as I can, and then second would be to improve upon the base design, incorporating things like blocks, procs, mixins, named methods, etc. that are characteristic of ruby. The latter might require writing additional classes. For the time being, I will follow the ruby convention of naming the methods and variables (e.g. ending with `?`, etc.).  
     
 10. ***Making this a gem***  
   So that it's easier to install. User will have the choice if he wants to install along with csympy or only the wrappers. A check can be included to automate this. Also a functionality to compile the extensions separately.
@@ -273,10 +308,11 @@ Timeline (tentative)
   - Make sure the installation works on all systems
 
 
-### Relevant Issues/ Discussions and References ###
+### Relevant Issues/ Discussions and References ###  
+http://docs.ruby-lang.org/en/2.0.0/README_EXT.html  
 
 --------------------------------------------------------------------------------------------------------  
-http://docs.ruby-lang.org/en/2.0.0/README_EXT.html  
+
 
 1. What is one long-term vision for something you'd like scientific software to be able to do.  Think big picture, not necessarily realistic in the short term. 
   A time when the software is so intelligent that the programmer/user need not worry about anything other than the algorithm (s)he is going to use. Nothing like what platform will it run on, how large values can it handle, what are the data structures it is going to use, 
