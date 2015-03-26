@@ -119,8 +119,14 @@ create_header
 
 create_makefile(extension_name)
 ```
-6. ***Data structures in CSymPy***  
-  CSymPy uses some STL data types like `std::vector` and `std::map`. These map cleanly to the  
+6. ***Data structures in CSymPy***   
+  CSymPy uses some STL data types like `std::vector` and `std::map`. These map cleanly to the `Array` and `Hash` in Ruby.  
+
+  We will only need to interface the data between both of them only in the case of when the underlying C++ functions return these data types, not when they are used as member variables. Because we are passing the objects as simple pointers of type `void *` and again casting them (either `static_cast` or `reinterpret_cast`) back to the object inside the C function call implementation. Assuming all the member variables of the class are private and interacts only with methods, there is no need to worry about having a similar internal structure as the C++ one in Ruby. We just have to worry about interfacing the member functions. Even if the corresponding implementation of the data types in Ruby turns out to be slow, we won't be affected by it, except when a new similar large data type is to be made to be returned.  
+
+  So, we are not losing out on speed that CSymPy offers.  
+
+  *Please see [Part-9](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-9.html) and [Part-10](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-10.html) of this blog for more information about interfacing `Array`s and `Hash`s.*
 
 7. ***Exception Handling***  
   All the C++ code that is to be interfaced will have to be wrapped with a C function first, to be used with the Ruby C API. However in C, there doesn't seem to be a way to handle the exceptions that the underlying C++ code might throw. Therefore all the exceptions will have to be handled in the underlying C++ code itself. Since the ruby C API defined exceptions can also be called from C++ the idea is to catch the exceptions from the underlying C++ code and rethrow it with `rb_raise` after copying the required information from the exception passed. For example, let's say that the member function `Test::test_func()` throws an exception. This is how we will be changing the `TestWrapper.cc` file
@@ -150,7 +156,8 @@ Generally, the use of the technique called [write barriers](http://en.wikipedia.
 generational GC (http://en.wikipedia.org/wiki/Garbage_collection_%28computer_science%29). RGenGC
 works fine without write barriers in extension libraries. However, caring about write barrier can improve the performance of the GC.  
   But we won't need to if we are using built-in types from Ruby C API. Most built-in types support write barrier. If we are using the `T_DATA` datatype from ruby, which doesn't have write barriers, we might have to write one. But that is strongly discouraged since writing write barriers are easy to introduce critical bugs and there is too much risk associated with it. We won't use `T_DATA` unless there's no other way.  
-    For this to work properly it's advised [*not to touch the pointers directly*](http://docs.ruby-lang.org/en/2.1.0/README_EXT.html#label-Don-27t+touch+pointers+directly). Rather use the C-API's methods to acquire pointers to the internal data structures.
+    For this to work properly it's advised [*not to touch the pointers directly*](http://docs.ruby-lang.org/en/2.1.0/README_EXT.html#label-Don-27t+touch+pointers+directly). Rather use the C-API's methods to acquire pointers to the internal data structures.  
+  We will have to find a way to make this work with the `RCP` either the csympy implementation or `Teuchos` one.
     
 9. ***Making this a gem***  
   So that it's easier to install. User will have the choice if he wants to install along with csympy or only the wrappers. A check can be included to automate this. Also a functionality to compile the extensions separately.
