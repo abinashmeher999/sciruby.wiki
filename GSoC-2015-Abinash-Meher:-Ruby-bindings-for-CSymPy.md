@@ -118,11 +118,29 @@ create_header
 create_makefile(extension_name)
 ```
 6. ***Data structures in CSymPy***  
-  `std::vector` and `std::map`  
+  CSymPy uses some STL data types like `std::vector` and `std::map`. These map cleanly to the  
 
 7. ***Exception Handling***  
-  
-
+  All the C++ code that is to be interfaced will have to be wrapped with a C function first, to be used with the Ruby C API. However in C, there doesn't seem to be a way to handle the exceptions that the underlying C++ code might throw. Therefore all the exceptions will have to be handled in the underlying C++ code itself. Since the ruby C API defined exceptions can also be called from C++ the idea is to catch the exceptions from the underlying C++ code and rethrow it with `rb_raise` after copying the required information from the exception passed. For example, let's say that the member function `Test::test_func()` throws an exception. This is how we will be changing the `TestWrapper.cc` file
+  ```cpp
+  //the previous function definition of test_testfunc will be replaced by
+  void test_testfunc(const CTest *test) {
+      try{
+          Test *t = static_cast<Test *>(test);
+          t->testfunc();
+      }catch(ExceptionClass1 e1){
+          VALUE exception;
+          //Copy the required information from e1
+          //to exception;
+          exception=rb_exc_new2(rb_eException, "Error message");
+          rb_iv_set(exception, "@additional_info",
+                   rb_str_new2("information from e1"));
+          rb_exc_raise(exception);
+      }
+  }
+  ```
+  This way all the exception handling is done within C wrapper implementation, and the ruby wrappers just interface the C functions.
+ 
 8. ***Garbage Collection***  
   Ruby 2.1 introduced a generational garbage collector (called RGenGC). RGenGC (mostly) keeps
 compatibility.
@@ -167,9 +185,9 @@ Timeline (tentative)
 
 #### Community Bonding period (27th April - 24th May) and Week 1 ####
 
-  I don't know everybody yet, neither did I get enough time to know at least a few developers in the community before the application. This will be a great time to get to know everybody and the fellow students. My summer vacation will start from 29th of April and I can get up to speed by reading the documentation and getting to know the practices followed in the community. I will also use this time to read the documentation for the tools I will be using, so that I am aware of the best way to achieve the result and make informed decisions. 
-
+  I don't know everybody yet, neither did I get enough time to know at least a few developers in the community before the application. This will be a great time to get to know everybody and the fellow students. My summer vacation will start from 29th of April.
 #### Week 2 
+  - I can get up to speed by reading the documentation and getting to know the practices followed in the community. I will also use this time to read the documentation for the tools I will be using, so that I am aware of the best way to achieve the result and make informed decisions. 
   - Writing the C wrappers with `extern`.
 
 #### Week 3 
@@ -185,7 +203,7 @@ Timeline (tentative)
 #### Week 7
   
 #### Week 8
-  - Reviewing what was done in week 4, 5, 6 and 7
+  - 
 
 #### Testing and Week 9
   - Writing and carrying out tests using RSpec
