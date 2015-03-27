@@ -291,18 +291,24 @@ Timeline (tentative)
   - Documenting it on the go. 
  
 #### Week 6
-  - Writing the C implementations
+  - Writing the implementations/function declarations for the ruby wrapper header files in `src/ruby`. Having proper exception handling along with the guarantee they provide.
+  - Documenting the implementation, exception handling and the guarantees. 
 
 #### Week 7
+  - Writing the actual Ruby wrappers in the `Init_csympy` method. Defining module, classes and methods.
   
 #### Week 8
-  - 
+  - Configuring the `extconf.rb` using `FLANN`'s `extconf.rb` as a model.
+  - Exhaustively cover all the `rake` tasks that would be needed for the building of extensions and the tests.
 
 #### Testing and Week 9
-  - Writing and carrying out tests using RSpec
-  - Might need to go back to make some changes to accommodate the coding style in ruby  
+  - Find any problems (if there) in compilation of extensions, fix them and make sure the extensions are being built.  
+  - Integrating making of ruby extensions from `cmake`, by invoking `rake` from `cmake`.
 
-#### Week 10 
+#### Testing and Week 10 
+  - Writing and carrying out tests using RSpec.
+  - Making sure garbage collection works properly. Finding and fixing memory leaks.
+  - Might need to go back to make some changes to accommodate the coding style in ruby.  
 
 #### Week 11
   - Packaging the code in a gem
@@ -313,6 +319,9 @@ Timeline (tentative)
   - addition of more tests, examples and everything that's pending
   - Make sure the installation works on all systems
 
+#### Post GSoC
+  - I will try to write some benchmarks for the ruby wrappers if the time permits and any of the buffer period in still left.
+  - I will try to include the functionality that csympy currently lacks but will most likely get as a result of the GSoC. I will be able to contribute during my semester, but not as effectively as during the summer. This could be completed by end of winter(December) holidays.  
 
 ### Relevant Issues/ Discussions and References ###  
 http://docs.ruby-lang.org/en/2.0.0/README_EXT.html  
