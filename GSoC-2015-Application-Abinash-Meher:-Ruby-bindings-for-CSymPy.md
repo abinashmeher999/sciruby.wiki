@@ -5,14 +5,14 @@
   *Location* : [IIT Kharagpur, India](http://iitkgp.ac.in/)
 
 1. Why do you like Ruby, and why do you want to work on SciRuby?  
-  Ruby is so close to the natural language, that it becomes very easy to express my logic with a few lines of code. I was amazed when I saw a few samples of code that one cannot tell if it's a simple english sentence or a piece of ruby code. Thanks to [*'why's (poignant) guide to Ruby'*](http://mislav.uniqpath.com/poignant-guide/) for making learning the language just like reading a comic. If it weren't for it, I won't be as attached to ruby as I am today.
+  Ruby is so close to the natural language, that it becomes very easy to express my logic with a few lines of code. I was amazed when I saw a few samples of code, that one cannot tell if it's a simple english sentence or a piece of ruby code. Thanks to [*'why's (poignant) guide to Ruby'*](http://mislav.uniqpath.com/poignant-guide/) for making learning the language just like reading a comic. If it weren't for it, I won't be as attached to ruby as I am today.
     
   I have used scientific libraries for python, and I know how easy they make working on a difficult project, where writing optimized code can divert your attention from the main problem statement. A library for these things comes to be of great help. One can use existing research without having to be a scientist for it! SciRuby does the same for ruby. Knowing how easy it is to code your logic in ruby, one can say that it's going to be very much used in the coming years. 
  
-  This is a very good opportunity to involved in such an endeavour at its early stages. Getting an opportunity to write some code, that you know is going to be used by many engineers and scientists, is very exciting. Ruby and a scientific library for it like SciRuby make a great combination. SciRuby will also help ruby gain popularity in the scientific community. Not only SciRuby, but I also get to work with CSymPy too. Very few get the chance to work with two organisations in a single GSoC.  
+  This is a very good opportunity to be involved in such an endeavour at its early stages. Getting an opportunity to write some code, that you know is going to be used by many engineers and scientists, is very exciting. Ruby and a scientific library for it like SciRuby make a great combination. SciRuby will also help Ruby gain popularity in the scientific community. Not only SciRuby, but I also get to work with CSymPy too. Very few get the chance to work with two organisations in a single GSoC.  
 
 1. What do you like about science and why? What area do you like best?  
-  Science in itself is an attempt to explain the things in the universe. It has provided us with reason and logic, very powerful tools in an order to make sense out of things, that would have otherwise appear chaotic and baffle our mind. I always like things that make sense. Science has allowed us to progress and evolve by giving us something to exercise our grey cells. I like how it uses a systematic approach to understand and discover pattern from something that seems random on the surface, backed by reason and logic at every point.  
+  Science in itself is an attempt to explain the things in the universe. It has provided us with reason and logic, very powerful tools in an order to make sense out of things, that would have otherwise appeared chaotic and baffled our minds. I have a tendency to like things that make sense. Science has allowed us to progress and evolve by giving us something to exercise our grey cells. I like how it uses a systematic approach to understand and discover pattern from something that seems random on the surface, backed by reason and logic at every point.  
 
   I am very much fascinated by theoretical physics, which can very much be accredited to *'A Brief History of Time'*. 
 
@@ -23,7 +23,7 @@
   **Python** : Little experience. I can very well read python code, but can't write it as fluently as Ruby.  
 
 1. Describe your **educational background** (school, degree plan, major, past degrees, research area, publications, etc.).  
-  I am a second year undergraduate student in Department of Computer Science and Engineering. I am also a member of the software team of [Autonomous Ground Vehicle (AGV) Research Group](http://www.agv.iitkgp.ac.in/>), IIT Kharagpur where I have worked on Motion Planning and Machine Learning. I did my 12th from Jawahar Navodaya Vidyalaya, RangaReddy.  
+  I am a second year undergraduate student in Department of Computer Science and Engineering. I am also a member of the software team of [Autonomous Ground Vehicle (AGV) Research Group](http://www.agv.iitkgp.ac.in/>), IIT Kharagpur where I have worked on Motion Planning and Machine Learning.  
   I have taken courses like Programming and Data Structures, Discrete Structures, Introduction to Algorithms, Software Engineering in Computer Science, and Mathematics-I and II, Probability and Statistics in Mathematics.
 
 1. Have you offered any pull requests for SciRuby or contributed in other ways? **Please provide links**, if possible. Past contributions are not essential, but are highly recommended.  
@@ -324,12 +324,32 @@ Timeline (tentative)
   - addition of more tests, examples and everything that's pending
   - Make sure the installation works on all systems
 
+#### Note: 
+  During the whole GSoC, I will be blogging weekly about my progress and experience at [this blog](https://codeandquote.wordpress.com/).
+
 #### Post GSoC
   - I will try to write some benchmarks for the ruby wrappers if the time permits and any of the buffer period in still left.
   - I will try to include the functionality that csympy currently lacks but will most likely get as a result of the GSoC. I will be able to contribute during my semester, but not as effectively as during the summer. This could be completed by end of winter(December) holidays.  
 
-### Relevant Issues/ Discussions and References ###  
-http://docs.ruby-lang.org/en/2.0.0/README_EXT.html  
+### Relevant Issues/ Discussions and References  
+https://groups.google.com/forum/#!topic/sciruby-dev/vIgrXnI5eq8  
+https://groups.google.com/forum/#!topic/sciruby-dev/iVRxZX4m7cU/discussion  
+https://groups.google.com/forum/#!searchin/sciruby-dev/csympy/sciruby-dev/Cb59l2sFlhU/nqptwJFjRGgJ  
+https://www.amberbit.com/blog/2014/6/12/calling-c-cpp-from-ruby/  
+http://www.swig.org/Doc1.3/SWIGPlus.html#SWIGPlus_nn18  
+https://github.com/sympy/csympy/issues/413
+http://stackoverflow.com/questions/14815274/calling-c-class-method-from-c  
+http://isocpp.org/wiki/faq/mixing-c-and-cpp
+http://stackoverflow.com/questions/2203023/how-to-call-a-c-class-and-its-method-from-a-c-file
+http://stackoverflow.com/questions/1588788/wrapping-c-class-api-for-c-consumption  
+http://docs.ruby-lang.org/en/2.1.0/README_EXT.html#label-Basic+Knowledge  
+http://silverhammermba.github.io/emberb/c/  
+http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html  
+http://guides.rubygems.org/gems-with-extensions/  
+https://github.com/rake-compiler/rake-compiler  
+http://blog.brianguthrie.com/2011/03/29/when-to-use-rspec-when-to-use-cucumber/  
+http://bundler.io/  
+
 
 --------------------------------------------------------------------------------------------------------  
 
