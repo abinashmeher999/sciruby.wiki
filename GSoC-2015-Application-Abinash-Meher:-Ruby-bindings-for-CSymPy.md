@@ -12,7 +12,9 @@
   This is a very good opportunity to involved in such an endeavour at its early stages. Getting an opportunity to write some code, that you know is going to be used by many engineers and scientists, is very exciting. Ruby and a scientific library for it like SciRuby make a great combination. SciRuby will also help ruby gain popularity in the scientific community. Not only SciRuby, but I also get to work with CSymPy too. Very few get the chance to work with two organisations in a single GSoC.  
 
 1. What do you like about science and why? What area do you like best?  
-Science in itself is an attempt to explain the things in the universe.
+  Science in itself is an attempt to explain the things in the universe. It has provided us with reason and logic, very powerful tools in an order to make sense out of things, that would have otherwise appear chaotic and baffle our mind. I always like things that make sense. Science has allowed us to progress and evolve by giving us something to exercise our grey cells. I like how it uses a systematic approach to understand and discover pattern from something that seems random on the surface, backed by reason and logic at every point.  
+
+  I am very much fascinated by theoretical physics, which can very much be accredited to *'A Brief History of Time'*. 
 
 1. Describe your **experience** with the following: Ruby, C, C++, other languages.  
   **Ruby** : Started coding one month back. Comfortable in using the language, but not as much as in C++.  
@@ -21,13 +23,14 @@ Science in itself is an attempt to explain the things in the universe.
   **Python** : Little experience. I can very well read python code, but can't write it as fluently as Ruby.  
 
 1. Describe your **educational background** (school, degree plan, major, past degrees, research area, publications, etc.).  
-  I am a second year undergraduate student in Department of Computer Science and Engineering. I am also a member of the software team of [Autonomous Ground Vehicle (AGV) Research Group](http://www.agv.iitkgp.ac.in/>), IIT Kharagpur where I have worked on Motion Planning and Machine Learning. I did my schooling from a  
+  I am a second year undergraduate student in Department of Computer Science and Engineering. I am also a member of the software team of [Autonomous Ground Vehicle (AGV) Research Group](http://www.agv.iitkgp.ac.in/>), IIT Kharagpur where I have worked on Motion Planning and Machine Learning. I did my 12th from Jawahar Navodaya Vidyalaya, RangaReddy.  
+  I have taken courses like Programming and Data Structures, Discrete Structures, Introduction to Algorithms, Software Engineering in Computer Science, and Mathematics-I and II, Probability and Statistics in Mathematics.
 
 1. Have you offered any pull requests for SciRuby or contributed in other ways? **Please provide links**, if possible. Past contributions are not essential, but are highly recommended.  
   I started working on SciRuby pretty late. However, after I chose the project **Ruby bindings to the CSymPy C++ symbolic library** I tried to get started as soon as I can. I learnt ruby from scratch, which I think I needed, to get a good foundation. Apart from that because of some prior commitment, I couldn't give sufficient time to the project.
-  - [Merged] in csympy - [Added eval_double1 to .gitignore](https://github.com/sympy/csympy/pull/412) addressing issue [#411](https://github.com/sympy/csympy/issues/411)
-  - [Unmerged] in csympy - [Ruby wrappers initial file structure](https://github.com/sympy/csympy/pull/414) addressing issue [#413](https://github.com/sympy/csympy/issues/413)
-  - [Merged] in mdarray - [Added test for method `det` from `MDMatrix`](https://github.com/rbotafogo/mdarray/pull/17) addressing issue [#11](https://github.com/rbotafogo/mdarray/issues/11) 
+  - [Merged] in csympy(Sympy) - [Added eval_double1 to .gitignore](https://github.com/sympy/csympy/pull/412) addressing issue [#411](https://github.com/sympy/csympy/issues/411)
+  - [Unmerged] in csympy(Sympy) - [Ruby wrappers initial file structure](https://github.com/sympy/csympy/pull/414) addressing issue [#413](https://github.com/sympy/csympy/issues/413)
+  - [Merged] in mdarray(SciRuby) - [Added test for method `det` from `MDMatrix`](https://github.com/rbotafogo/mdarray/pull/17) addressing issue [#11](https://github.com/rbotafogo/mdarray/issues/11) 
 
 1. What **other commitments** do you have this summer aside from GSoC? What obstacles do you foresee this summer as far as contributing the full forty hours per week during the GSoC period?
   - *7 Days* for [The 23rd Annual Intelligent Ground Vehicle Competition](http://www.igvc.org/) from June 5 - 8. (3 Days for travel making it from 3 to 9)  
@@ -41,7 +44,7 @@ Science in itself is an attempt to explain the things in the universe.
 Ruby bindings to the CSymPy C++ symbolic library  
 ================================================  
 ### Motivation ###
-The motivation was to have a computer algebra system for Ruby. At the beginning, the idea was to use ruby wrapper for sage which uses Pynac, based on GiNaC, because it is much faster.  
+The motivation was to have a computer algebra system for Ruby. At the beginning, the idea was to use ruby wrapper for sage which uses Pynac [http://pynac.org/] for its symbolic manipulation (Pynac is a Python interfact to GiNaC (http://www.ginac.de/) and CLN), because it is much faster.  
 However, from the benchmarks, CSymPy is much faster than Pynac. The reason Pynac is slower is probably because it uses Sage's GMP functionality. In case of CSymPy there is no Python being called from the C++ code. The code is entirely in C++. It was for this reason that there's no need to worry about any potential Python overhead. It also allows us to use it from other languages, with the help of wrappers.  
 Another option was to wrap GiNaC directly, but CSymPy also seems to be a bit faster than GiNaC itself by now. The code has been designed in such a way so that one can play with various data structures and really make sure the code is fast.  
 There is one small limitation however. Compared to GiNaC, CSymPy is missing specialized polynomial
@@ -88,7 +91,7 @@ Let's take an example C++ class, using one header file (Test.hpp) for demonstrat
   ```
   This is how csympy is structured, C++ code that does the actual job.
 
-  We will have some glue code. This code is something in-between C and C++. Again, we will have one header file (TestWrapper.h, just .h as it doesn't contain any C++ code)
+  We will have some glue code. This code is something in-between C and C++. We will have one header file (TestWrapper.h, just .h as it doesn't contain any C++ code)
   ```cpp
   //File: TestWrapper.h
   #include <ruby.h>
@@ -107,9 +110,9 @@ Let's take an example C++ class, using one header file (Test.hpp) for demonstrat
   }
   #endif
   ```
-  and the function implementations (TestWrapper.cc, .cc as it contains C++ code):
+  and the function implementations (TestWrapper.cpp, .cpp as it contains C++ code):
   ```cpp
-  //File: TestWrapper.cc
+  //File: TestWrapper.cpp
   #include "TestWrapper.h"
   #include "Test.hpp"
 
@@ -206,13 +209,14 @@ create_makefile(extension_name)
   *Please see [Part-9](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-9.html) and [Part-10](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-10.html) of this blog for more information about interfacing `Array`s and `Hash`s.*
 
 7. ***Exception Handling***  
-  All the C++ code that is to be interfaced will have to be wrapped with a C function first, to be used with the Ruby C API. However in C, there doesn't seem to be a way to handle the exceptions that the underlying C++ code might throw. Therefore all the exceptions will have to be handled in the underlying C++ code itself. Since the ruby C API defined exceptions can also be called from C++ the idea is to catch the exceptions from the underlying C++ code and rethrow it with `rb_raise` after copying the required information from the exception passed. For example, let's say that the member function `Test::test_func()` throws an exception. This is how we will be changing the `TestWrapper.cc` file
+  All the C++ code that is to be interfaced will have to be wrapped with a C function first, to be used with the Ruby C API. However in C, there doesn't seem to be a way to handle the exceptions that the underlying C++ code might throw. Therefore all the exceptions will have to be handled in the underlying C++ code itself. Since the ruby C API defined exceptions can also be called from C++ the idea is to catch the exceptions from the underlying C++ code and rethrow it with `rb_raise` after copying the required information from the exception passed. This is possible beacause they are compiled with a cpp compiler. For example, let's say that the member function `Test::test_func()` throws an exception. This is how we will be changing the `TestWrapper.cc` file
   ```cpp
   //the previous function definition of test_testfunc will be replaced by
-  void test_testfunc(const CTest *test) {
+  static VALUE test_testfunc(VALUE self) {
       try{
-          Test *t = static_cast<Test *>(test);
-          t->testfunc();
+          Test * data;
+          Data_Get_Struct(self,Test,data);
+          return INT2NUM(data->testfunc());
       }catch(ExceptionClass1 e1){
           VALUE exception;
           //Copy the required information from e1
@@ -224,7 +228,6 @@ create_makefile(extension_name)
       }
   }
   ```
-  This way all the exception handling is done within C wrapper implementation, and the ruby wrappers just interface the C functions.
  
 8. ***Garbage Collection***  
   Ruby 2.1 introduced a generational garbage collector (called RGenGC). RGenGC (mostly) keeps
@@ -257,6 +260,8 @@ abinashmeher999@JARVIS:~$ bundle --version
 Bundler version 1.3.5
 abinashmeher999@JARVIS:~$ rdoc --version
 rdoc 3.9.5
+abinashmeher999@JARVIS:~$ rvm --version
+rvm 1.26.10 (latest) by Wayne E. Seguin <wayneeseguin@gmail.com>, Michal Papis <mpapis@gmail.com> [https://rvm.io/]
 ```
 I am using RVM to manage the ruby versions in my system. Besides that, I will be using vim as my primary text editor. Apart from that I will be using the following
 - **Rake-compiler**  
@@ -342,7 +347,8 @@ http://docs.ruby-lang.org/en/2.0.0/README_EXT.html
 
 1. What else do you think we should have asked but didn't? **Propose a question of your own and answer it here.**  
 How do you think your project helps the organisation? How do you see your project in the future?  
-  This project will set up a strong foundation for any symbolic manipulation library or ***"SymRuby"*** for that matter, to be built for Ruby in the future.
+  This project will set up a strong foundation for any symbolic manipulation library or ***"SymRuby"*** for that matter, to be built for Ruby in the future. CSymPy is fast and is very apt to start the work with. I have also come across GlucSym [http://www.mathweb.org/wiki/GlucSym], which is an unpublished Ruby-to-GiNaC bridge from 2008. But this interface might be the impulse the Ruby community needed to have a fully functional symbolic manipulation library. After all Ruby is a Very High Level Language!  
+  For me, I would be glad if someone uses the library for her/his project!
 
 1. **Bonus question:** One aim of the SciRuby foundation is to increase diversity in open source science software development.  How do we get more women interested in open source software development and science?  
   It is funny that there was a time when software design and programming were considered women's work and men were associated with hardware, engineers that built computers. But ironically, things have taken a huge turn and now there is a wider gender gap in the industry. But women did do good in software. The first computer programmer was a woman, Ada Lovelace! They sure are competent, and sometimes even better that the male counterparts. So, the question is what is keeping women away from open source software development?  
