@@ -173,7 +173,7 @@ Let's take an example C++ class, using one header file (Test.hpp) for demonstrat
   I will be following the documentation for this from [README.EXT](https://github.com/ruby/ruby/blob/trunk/README.EXT). Also the [Chris Lalance's blog](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html).  
   
 
-5. ***`mkmf` and `extconf.rb`***
+5. ***`mkmf` and `extconf.rb`***  
   The extconf.rb configures a Makefile that will build our extension based. The extconf.rb must check for the necessary functions, macros and shared libraries your extension depends upon. The extconf.rb must exit with an error if any of these are missing. It `require`s the `mkmf` or the MakeMakefile module for that matter.
   ```ruby
 require 'mkmf'
@@ -337,10 +337,10 @@ https://groups.google.com/forum/#!topic/sciruby-dev/iVRxZX4m7cU/discussion
 https://groups.google.com/forum/#!searchin/sciruby-dev/csympy/sciruby-dev/Cb59l2sFlhU/nqptwJFjRGgJ  
 https://www.amberbit.com/blog/2014/6/12/calling-c-cpp-from-ruby/  
 http://www.swig.org/Doc1.3/SWIGPlus.html#SWIGPlus_nn18  
-https://github.com/sympy/csympy/issues/413
+https://github.com/sympy/csympy/issues/413  
 http://stackoverflow.com/questions/14815274/calling-c-class-method-from-c  
-http://isocpp.org/wiki/faq/mixing-c-and-cpp
-http://stackoverflow.com/questions/2203023/how-to-call-a-c-class-and-its-method-from-a-c-file
+http://isocpp.org/wiki/faq/mixing-c-and-cpp  
+http://stackoverflow.com/questions/2203023/how-to-call-a-c-class-and-its-method-from-a-c-file  
 http://stackoverflow.com/questions/1588788/wrapping-c-class-api-for-c-consumption  
 http://docs.ruby-lang.org/en/2.1.0/README_EXT.html#label-Basic+Knowledge  
 http://silverhammermba.github.io/emberb/c/  
