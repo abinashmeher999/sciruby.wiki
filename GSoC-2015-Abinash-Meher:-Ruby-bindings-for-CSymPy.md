@@ -1,7 +1,7 @@
 Ruby bindings to the CSymPy C++ symbolic library  
 ================================================  
 ### Motivation ###
-The motivation was to have a computer algebra system for Ruby. At the beginning, the idea was to use ruby wrapper for sage which uses Pynac, based on GiNaC, because it is much faster.  
+The motivation was to have a computer algebra system for Ruby. At the beginning, the idea was to use ruby wrapper for sage which uses Pynac [http://pynac.org/] for its symbolic manipulation (Pynac is a Python interfact to GiNaC (http://www.ginac.de/) and CLN), because it is much faster.  
 However, from the benchmarks, CSymPy is much faster than Pynac. The reason Pynac is slower is probably because it uses Sage's GMP functionality. In case of CSymPy there is no Python being called from the C++ code. The code is entirely in C++. It was for this reason that there's no need to worry about any potential Python overhead. It also allows us to use it from other languages, with the help of wrappers.  
 Another option was to wrap GiNaC directly, but CSymPy also seems to be a bit faster than GiNaC itself by now. The code has been designed in such a way so that one can play with various data structures and really make sure the code is fast.  
 There is one small limitation however. Compared to GiNaC, CSymPy is missing specialized polynomial
@@ -20,77 +20,113 @@ while running Ruby tests (which we will be adding whatever tool we use). Here ma
   Ruby provides interfacing to only C functions. For that we need to expose the C++ code through `extern`. The functions can now be called from C. 
 Let's take an example C++ class, using one header file (Test.hpp) for demonstration
   ```cpp
-//File: Test.hpp
-class Test {
-    public:
-        void testfunc();
-        Test(int i);
+  //File: Test.hpp
+  class Test {
+      public:
+          int testfunc();
+          Test();
 
-    private:
-        int testint;
-};
-```  
+      private:
+          int testint;
+  };
+  ```  
   and one implementation file (Test.cpp)
   ```cpp
-//File: Test.cpp
-#include <iostream>
-#include "Test.hpp"
+  //File: Test.cpp
+  #include <iostream>
+  #include "Test.hpp"
 
-using namespace std;
+  using namespace std;
 
-Test::Test(int i) {
-    this->testint = i;
-}
+  Test::Test() {
+      this->testint = rand()%1000 ;
+  }
 
-void Test::testfunc() {
-    cout << "test " << this->testint << endl;
-}
-```
+  int Test::testfunc() {
+      return this->testint;
+  }
+  ```
   This is how csympy is structured, C++ code that does the actual job.
 
-  We will have some glue code. This code is something in-between C and C++. Again, we will have one header file (TestWrapper.h, just .h as it doesn't contain any C++ code)
+  We will have some glue code. This code is something in-between C and C++. We will have one header file (TestWrapper.h, just .h as it doesn't contain any C++ code)
   ```cpp
-//File: TestWrapper.h
-typedef void CTest;
+  //File: TestWrapper.h
+  #include <ruby.h>
+  typedef void CTest;
 
-#ifdef __cplusplus
-extern "C" {
-#endif
+  #ifdef __cplusplus
+  extern "C" {
+  #endif
 
-CTest * test_new(int i);
-void test_testfunc(const CTest *t);
-void test_delete(CTest *t);
-#ifdef __cplusplus
-}
-#endif
-```
-  and the function implementations (TestWrapper.cc, .cc as it contains C++ code):
+  static VALUE test_alloc(VALUE self);
+  static VALUE test_initialize(VALUE self)
+  static VALUE test_testfunc(VALUE self);
+  void test_delete(CTest *t);
+
+  #ifdef __cplusplus
+  }
+  #endif
+  ```
+  and the function implementations (TestWrapper.cpp, .cpp as it contains C++ code):
   ```cpp
-//File: TestWrapper.cc
-#include "TestWrapper.h"
-#include "Test.hh"
+  //File: TestWrapper.cpp
+  #include "TestWrapper.h"
+  #include "Test.hpp"
 
-extern "C" {
+  extern "C" {
 
-    CTest * test_new(int i) {
-        Test *t = new Test(i);
-        return (CTest *)t;
-    }
+      void test_delete(CTest *test) {
+          Test *t = static_cast<Test *>(test);
+          delete t;
+      }
 
-    void test_testfunc(const CTest *test) {
-        Test *t = (Test *)test;
-        t->testfunc();
-    }
+      static VALUE test_alloc(VALUE self) {
+          Test *data = new Test();
+          data = static_cast<CTest *>(data);
+          return Data_Wrap_Struct(self, NULL, test_delete, data);
+      }
 
-    void test_delete(CTest *test) {
-        Test *t = (Test *)test;
-        delete t;//TODO: static cast this
-    }
-}
-```  
+      static VALUE test_testfunc(VALUE self) {
+          Test * data;
+          Data_Get_Struct(self,Test,data);
+          return INT2NUM(data->testfunc());
+      }
+
+      static VALUE test_initialize(VALUE self) {
+          //nothing to do in this case
+          return self;
+      }
+  }
+  ```  
   These are the wrappers that expose the C++ functions to C.
 
-4. ***Writing the extensions***  
+4. ***Writing the extensions with Ruby C API***  
+  Since the Ruby interpreter is implemented in C, its API can be used. This is called the Ruby C API. It can be accessed with the inclusion of a single file `#include <ruby.h>`.  
+> "Everything you can do in Ruby, you can also do using [the] C API"
+
+  ruby.h contains all the datatypes, C functions and MACRO definitions to be able to interface C/C++ with Ruby.  
+  Every Ruby type/class is a `VALUE` C type. VALUE is a just a `uintptr_t` C type, or `void*` to simplify things. There is also another type representing Ruby symbols (like `:my_symbol`), this is the C type `ID`. Ruby C API also defines a bunch of handful C constants defining standard Ruby objects.  
+  There are macros defined to convert the C types to the ruby types. Rest all are C functions that define modules, classes, and their instance and class methods. There are also functions to raise exceptions.  
+  With some more effort, even threading can be implemented.  
+  See [The Definitive Guide to Ruby's C API](http://silverhammermba.github.io/emberb/c/) for more details.  
+  For example, doing this for the `Test` class we get.  
+  ```cpp
+  //File: ruby_TestWrapper.c
+  #include <ruby.h>
+  #include "TestWrapper.h"
+
+  static VALUE m_testmodule;
+  static VALUE c_test;
+
+  void Init_testmodule() {  //this is called when we call require 'testmodule' in ruby
+      m_testmodule = rb_define_module("TestModule");
+      c_test = rb_define_class_under(m_testmodule,"Test",rb_cObject);
+
+      rb_define_alloc_func(c_test, test_new);
+      rb_define_method(c_test, "initialize", test_initialize, 0);
+      rb_define_method(c_test, "testfunc", test_testfunc, 0);
+  }
+  ```
   I will be following the documentation for this from [README.EXT](https://github.com/ruby/ruby/blob/trunk/README.EXT). Also the [Chris Lalance's blog](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html).  
   
 
@@ -130,13 +166,14 @@ create_makefile(extension_name)
   *Please see [Part-9](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-9.html) and [Part-10](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-10.html) of this blog for more information about interfacing `Array`s and `Hash`s.*
 
 7. ***Exception Handling***  
-  All the C++ code that is to be interfaced will have to be wrapped with a C function first, to be used with the Ruby C API. However in C, there doesn't seem to be a way to handle the exceptions that the underlying C++ code might throw. Therefore all the exceptions will have to be handled in the underlying C++ code itself. Since the ruby C API defined exceptions can also be called from C++ the idea is to catch the exceptions from the underlying C++ code and rethrow it with `rb_raise` after copying the required information from the exception passed. For example, let's say that the member function `Test::test_func()` throws an exception. This is how we will be changing the `TestWrapper.cc` file
+  All the C++ code that is to be interfaced will have to be wrapped with a C function first, to be used with the Ruby C API. However in C, there doesn't seem to be a way to handle the exceptions that the underlying C++ code might throw. Therefore all the exceptions will have to be handled in the underlying C++ code itself. Since the ruby C API defined exceptions can also be called from C++ the idea is to catch the exceptions from the underlying C++ code and rethrow it with `rb_raise` after copying the required information from the exception passed. This is possible beacause they are compiled with a cpp compiler. For example, let's say that the member function `Test::test_func()` throws an exception. This is how we will be changing the `TestWrapper.cc` file
   ```cpp
   //the previous function definition of test_testfunc will be replaced by
-  void test_testfunc(const CTest *test) {
+  static VALUE test_testfunc(VALUE self) {
       try{
-          Test *t = static_cast<Test *>(test);
-          t->testfunc();
+          Test * data;
+          Data_Get_Struct(self,Test,data);
+          return INT2NUM(data->testfunc());
       }catch(ExceptionClass1 e1){
           VALUE exception;
           //Copy the required information from e1
@@ -148,7 +185,6 @@ create_makefile(extension_name)
       }
   }
   ```
-  This way all the exception handling is done within C wrapper implementation, and the ruby wrappers just interface the C functions.
  
 8. ***Garbage Collection***  
   Ruby 2.1 introduced a generational garbage collector (called RGenGC). RGenGC (mostly) keeps
@@ -159,9 +195,12 @@ works fine without write barriers in extension libraries. However, caring about 
   But we won't need to if we are using built-in types from Ruby C API. Most built-in types support write barrier. If we are using the `T_DATA` datatype from ruby, which doesn't have write barriers, we might have to write one. But that is strongly discouraged since writing write barriers are easy to introduce critical bugs and there is too much risk associated with it. We won't use `T_DATA` unless there's no other way.  
     For this to work properly it's advised [*not to touch the pointers directly*](http://docs.ruby-lang.org/en/2.1.0/README_EXT.html#label-Don-27t+touch+pointers+directly). Rather use the C-API's methods to acquire pointers to the internal data structures.  
   We will have to find a way to make this work with the `RCP` either the csympy implementation or `Teuchos` one.
+
+9. ***Ruby Interface***  
+  This is a crucial factor when it comes to writing a library for ruby. This project may not involve writing complete library but also it doesn't involve writing only the extensions. This also incorporates designing a proper interface that suits the style of coding in Ruby. Again, this can't be achieved at once, but will require feedback from people who use the wrappers. I would like to have the wrappers have a rubyish interface. However, This is a long term process. My first goal would be to clone the C++ wrappers as faithfully as I can, and then second would be to improve upon the base design, incorporating things like blocks, procs, mixins, named methods, etc. that are characteristic of ruby. The latter might require writing additional classes. For the time being, I will follow the ruby convention of naming the methods and variables (e.g. ending with `?`, etc.).  
     
-9. ***Making this a gem***  
-  So that it's easier to install. User will have the choice if he wants to install along with csympy or only the wrappers. A check can be included to automate this. Also a functionality to compile the extensions separately.
+10. ***Making this a gem***  
+  Making this available as a gem will make it very easy to install. The ease of installation can be very important factor when it comes to user engagement. User will have the choice if he wants to install the wrappers along with csympy or only the wrappers(in case he has csympy already). A check can be included to automate this. We will also need a functionality to just compile the extensions separately than the library.
 
 ### Tools I am going to use ###
   I am using a system dual-booted with Ubuntu 14.04.2 LTS and Windows 8.1. Following are the configurations on my machine  
@@ -178,6 +217,8 @@ abinashmeher999@JARVIS:~$ bundle --version
 Bundler version 1.3.5
 abinashmeher999@JARVIS:~$ rdoc --version
 rdoc 3.9.5
+abinashmeher999@JARVIS:~$ rvm --version
+rvm 1.26.10 (latest) by Wayne E. Seguin <wayneeseguin@gmail.com>, Michal Papis <mpapis@gmail.com> [https://rvm.io/]
 ```
 I am using RVM to manage the ruby versions in my system. Besides that, I will be using vim as my primary text editor. Apart from that I will be using the following
 - **Rake-compiler**  
@@ -193,44 +234,60 @@ I am using RVM to manage the ruby versions in my system. Besides that, I will be
 Timeline (tentative)
 --------------------
 
-#### Community Bonding period (27th April - 24th May) and Week 1 ####
+#### Community Bonding period (27th April - 24th May) and Week 1  
+  - I don't know everybody yet, neither did I get enough time to know at least a few developers in the community before the application. This will be a great time to get to know everybody and the fellow students. My summer vacation will start from 29th of April.  
 
-  I don't know everybody yet, neither did I get enough time to know at least a few developers in the community before the application. This will be a great time to get to know everybody and the fellow students. My summer vacation will start from 29th of April.
 #### Week 2 
   - I can get up to speed by reading the documentation and getting to know the practices followed in the community. I will also use this time to read the documentation for the tools I will be using, so that I am aware of the best way to achieve the result and make informed decisions. 
-  - Writing the C wrappers with `extern`.
 
-#### Week 3 
+#### Week 3  
+  - Task will be to make the header files, that contain the C function prototypes with `extern "C"`, the C wrappers. These will go to the folder `src/c`. 
+  - Documentation of the above functions. 
 
-#### Week 4 
+#### Week 4  
+  - Task will be to write the header files, that contain the C function prototypes for the Ruby wrappers, these will not be the same as the earlier ones since these will use the Ruby C API. These will go to the folder `src/ruby`. 
+  - Documentation of the wrappers. 
 
 #### Week 5
-  - Writing the source code for the wrappers.
+  - Writing the function definition for the declarations in the header files for the pure C wrappers. I am still to come up with handling exceptions in pure C wrappers. 
   - Documenting it on the go. 
  
 #### Week 6
+  - Writing the implementations/function declarations for the ruby wrapper header files in `src/ruby`. Having proper exception handling along with the guarantee they provide.
+  - Documenting the implementation, exception handling and the guarantees. 
 
 #### Week 7
+  - Writing the actual Ruby wrappers in the `Init_csympy` method. Defining module, classes and methods.
   
 #### Week 8
-  - 
+  - Configuring the `extconf.rb` using `FLANN`'s `extconf.rb` as a model.
+  - Exhaustively cover all the `rake` tasks that would be needed for the building of extensions and the tests.
 
 #### Testing and Week 9
-  - Writing and carrying out tests using RSpec
-  - Might need to go back to make some changes to accommodate the coding style in ruby
-#### Week 10 
+  - Find any problems (if there) in compilation of extensions, fix them and make sure the extensions are being built.  
+  - Integrating making of ruby extensions from `cmake`, by invoking `rake` from `cmake`.
+
+#### Testing and Week 10 
+  - Writing and carrying out tests using RSpec.
+  - Making sure garbage collection works properly. Finding and fixing memory leaks.
+  - Might need to go back to make some changes to accommodate the coding style in ruby.  
 
 #### Week 11
-  - Packaging the code
-  - Make it ready for publication
+  - Packaging the code in a gem
+  - Make it ready for publication to the rubygems.
 
 #### Buffer Period and Week 12 and 13
   - cleaning up the code, fixing bugs, documentation
   - addition of more tests, examples and everything that's pending
   - Make sure the installation works on all systems
 
+#### Note: 
+  During the whole GSoC, I will be blogging weekly about my progress and experience at [this blog](https://codeandquote.wordpress.com/).
 
-### Relevant Issues/ Discussions and References ###
+#### Post GSoC
+  - I will try to write some benchmarks for the ruby wrappers if the time permits and any of the buffer period in still left.
+  - I will try to include the functionality that csympy currently lacks but will most likely get as a result of the GSoC. I will be able to contribute during my semester, but not as effectively as during the summer. This could be completed by end of winter(December) holidays.  
 
---------------------------------------------------------------------------------------------------------  
-http://docs.ruby-lang.org/en/2.0.0/README_EXT.html
+### Relevant Issues/ Discussions and References  
+https://groups.google.com/forum/#!topic/sciruby-dev/vIgrXnI5eq8  
+https://groups.google.com/forum/#!topic/sciruby-dev/iVRxZX4m7cU/discussion  
