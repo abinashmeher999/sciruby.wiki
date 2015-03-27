@@ -21,7 +21,7 @@ Science in itself is an attempt to explain the things in the universe.
   **Python** : Little experience. I can very well read python code, but can't write it as fluently as Ruby.  
 
 1. Describe your **educational background** (school, degree plan, major, past degrees, research area, publications, etc.).  
-I am a second year undergraduate student in Department of Computer Science and Engineering. I am also a member of the software team of [Autonomous Ground Vehicle (AGV) Research Group](http://www.agv.iitkgp.ac.in/>), IIT Kharagpur where I have worked on Motion Planning and Machine Learning. I did my schooling from a  
+  I am a second year undergraduate student in Department of Computer Science and Engineering. I am also a member of the software team of [Autonomous Ground Vehicle (AGV) Research Group](http://www.agv.iitkgp.ac.in/>), IIT Kharagpur where I have worked on Motion Planning and Machine Learning. I did my schooling from a  
 
 1. Have you offered any pull requests for SciRuby or contributed in other ways? **Please provide links**, if possible. Past contributions are not essential, but are highly recommended.  
   I started working on SciRuby pretty late. However, after I chose the project **Ruby bindings to the CSymPy C++ symbolic library** I tried to get started as soon as I can. I learnt ruby from scratch, which I think I needed, to get a good foundation. Apart from that because of some prior commitment, I couldn't give sufficient time to the project.
@@ -60,83 +60,84 @@ while running Ruby tests (which we will be adding whatever tool we use). Here ma
   Ruby provides interfacing to only C functions. For that we need to expose the C++ code through `extern`. The functions can now be called from C. 
 Let's take an example C++ class, using one header file (Test.hpp) for demonstration
   ```cpp
-//File: Test.hpp
-class Test {
-    public:
-        int testfunc();
-        Test();
+  //File: Test.hpp
+  class Test {
+      public:
+          int testfunc();
+          Test();
 
-    private:
-        int testint;
-};
-```  
+      private:
+          int testint;
+  };
+  ```  
   and one implementation file (Test.cpp)
   ```cpp
-//File: Test.cpp
-#include <iostream>
-#include "Test.hpp"
+  //File: Test.cpp
+  #include <iostream>
+  #include "Test.hpp"
 
-using namespace std;
+  using namespace std;
 
-Test::Test() {
-    this->testint = rand()%1000 ;
-}
+  Test::Test() {
+      this->testint = rand()%1000 ;
+  }
 
-int Test::testfunc() {
-    return this->testint;
-}
-```
+  int Test::testfunc() {
+      return this->testint;
+  }
+  ```
   This is how csympy is structured, C++ code that does the actual job.
 
   We will have some glue code. This code is something in-between C and C++. Again, we will have one header file (TestWrapper.h, just .h as it doesn't contain any C++ code)
   ```cpp
-//File: TestWrapper.h
-#include <ruby.h>
-typedef void CTest;
+  //File: TestWrapper.h
+  #include <ruby.h>
+  typedef void CTest;
 
-#ifdef __cplusplus
-extern "C" {
-#endif
+  #ifdef __cplusplus
+  extern "C" {
+  #endif
 
-static VALUE test_alloc(VALUE self);
-static VALUE test_initialize(VALUE self)
-static VALUE test_testfunc(VALUE self);
-void test_delete(CTest *t);
-#ifdef __cplusplus
-}
-#endif
-```
+  static VALUE test_alloc(VALUE self);
+  static VALUE test_initialize(VALUE self)
+  static VALUE test_testfunc(VALUE self);
+  void test_delete(CTest *t);
+
+  #ifdef __cplusplus
+  }
+  #endif
+  ```
   and the function implementations (TestWrapper.cc, .cc as it contains C++ code):
   ```cpp
-//File: TestWrapper.cc
-#include "TestWrapper.h"
-#include "Test.hpp"
+  //File: TestWrapper.cc
+  #include "TestWrapper.h"
+  #include "Test.hpp"
 
-extern "C" {
+  extern "C" {
 
-    void test_delete(CTest *test) {
-        Test *t = static_cast<Test *>(test);
-        delete t;
-    }
+      void test_delete(CTest *test) {
+          Test *t = static_cast<Test *>(test);
+          delete t;
+      }
 
-    static VALUE test_alloc(VALUE self) {
-        Test *data = new Test();
-        data = static_cast<CTest *>(data);
-        return Data_Wrap_Struct(self, NULL, test_delete, data);
-    }
+      static VALUE test_alloc(VALUE self) {
+          Test *data = new Test();
+          data = static_cast<CTest *>(data);
+          return Data_Wrap_Struct(self, NULL, test_delete, data);
+      }
 
-    static VALUE test_testfunc(VALUE self) {
-        Test * data;
-        Data_Get_Struct(self,Test,data);
-        return INT2NUM(data->testfunc());
-    }
+      static VALUE test_testfunc(VALUE self) {
+          Test * data;
+          Data_Get_Struct(self,Test,data);
+          return INT2NUM(data->testfunc());
+      }
 
-    static VALUE test_initialize(VALUE self) {
-        //nothing to do in this case
-        return self;
-    }
-}
-```  
+      static VALUE test_initialize(VALUE self) {
+          //nothing to do in this case
+          return self;
+      }
+  }
+  ```  
   These are the wrappers that expose the C++ functions to C.
 
 4. ***Writing the extensions with Ruby C API***  
@@ -166,7 +167,7 @@ extern "C" {
       rb_define_method(c_test, "testfunc", test_testfunc, 0);
   }
   ```
-I will be following the documentation for this from [README.EXT](https://github.com/ruby/ruby/blob/trunk/README.EXT). Also the [Chris Lalance's blog](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html).  
+  I will be following the documentation for this from [README.EXT](https://github.com/ruby/ruby/blob/trunk/README.EXT). Also the [Chris Lalance's blog](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html).  
   
 
 5. ***`mkmf` and `extconf.rb`***
@@ -239,7 +240,7 @@ works fine without write barriers in extension libraries. However, caring about 
   This is a crucial factor when it comes to writing a library for ruby. This project may not involve writing complete library but also it doesn't involve writing only the extensions. This also incorporates designing a proper interface that suits the style of coding in Ruby. Again, this can't be achieved at once, but will require feedback from people who use the wrappers. I would like to have the wrappers have a rubyish interface. However, This is a long term process. My first goal would be to clone the C++ wrappers as faithfully as I can, and then second would be to improve upon the base design, incorporating things like blocks, procs, mixins, named methods, etc. that are characteristic of ruby. The latter might require writing additional classes. For the time being, I will follow the ruby convention of naming the methods and variables (e.g. ending with `?`, etc.).  
     
 10. ***Making this a gem***  
-  So that it's easier to install. User will have the choice if he wants to install along with csympy or only the wrappers. A check can be included to automate this. Also a functionality to compile the extensions separately.
+  Making this available as a gem will make it very easy to install. The ease of installation can be very important factor when it comes to user engagement. User will have the choice if he wants to install the wrappers along with csympy or only the wrappers(in case he has csympy already). A check can be included to automate this. We will also need a functionality to just compile the extensions separately than the library.
 
 ### Tools I am going to use ###
   I am using a system dual-booted with Ubuntu 14.04.2 LTS and Windows 8.1. Following are the configurations on my machine  
@@ -271,22 +272,26 @@ I am using RVM to manage the ruby versions in my system. Besides that, I will be
 Timeline (tentative)
 --------------------
 
-#### Community Bonding period (27th April - 24th May) and Week 1 ####
+#### Community Bonding period (27th April - 24th May) and Week 1  
+  - I don't know everybody yet, neither did I get enough time to know at least a few developers in the community before the application. This will be a great time to get to know everybody and the fellow students. My summer vacation will start from 29th of April.  
 
-  I don't know everybody yet, neither did I get enough time to know at least a few developers in the community before the application. This will be a great time to get to know everybody and the fellow students. My summer vacation will start from 29th of April.
 #### Week 2 
   - I can get up to speed by reading the documentation and getting to know the practices followed in the community. I will also use this time to read the documentation for the tools I will be using, so that I am aware of the best way to achieve the result and make informed decisions. 
-  - Writing the C wrappers with `extern`.
 
-#### Week 3 
+#### Week 3  
+  - Task will be to make the header files, that contain the C function prototypes with `extern "C"`, the C wrappers. These will go to the folder `src/c`. 
+  - Documentation of the above functions. 
 
-#### Week 4 
+#### Week 4  
+  - Task will be to write the header files, that contain the C function prototypes for the Ruby wrappers, these will not be the same as the earlier ones since these will use the Ruby C API. These will go to the folder `src/ruby`. 
+  - Documentation of the wrappers. 
 
 #### Week 5
-  - Writing the source code for the wrappers.
+  - Writing the function definition for the declarations in the header files for the pure C wrappers. I am still to come up with handling exceptions in pure C wrappers. 
   - Documenting it on the go. 
  
 #### Week 6
+  - Writing the C implementations
 
 #### Week 7
   
@@ -295,12 +300,13 @@ Timeline (tentative)
 
 #### Testing and Week 9
   - Writing and carrying out tests using RSpec
-  - Might need to go back to make some changes to accommodate the coding style in ruby
+  - Might need to go back to make some changes to accommodate the coding style in ruby  
+
 #### Week 10 
 
 #### Week 11
-  - Packaging the code
-  - Make it ready for publication
+  - Packaging the code in a gem
+  - Make it ready for publication to the rubygems.
 
 #### Buffer Period and Week 12 and 13
   - cleaning up the code, fixing bugs, documentation
@@ -314,8 +320,9 @@ http://docs.ruby-lang.org/en/2.0.0/README_EXT.html
 --------------------------------------------------------------------------------------------------------  
 
 
-1. What is one long-term vision for something you'd like scientific software to be able to do.  Think big picture, not necessarily realistic in the short term. 
-  A time when the software is so intelligent that the programmer/user need not worry about anything other than the algorithm (s)he is going to use. Nothing like what platform will it run on, how large values can it handle, what are the data structures it is going to use, 
+1. What is one long-term vision for something you'd like scientific software to be able to do.  Think big picture, not necessarily realistic in the short term.  
+  A time when the software is so intelligent that the programmer/user need not worry about anything other than the algorithm (s)he is going to use. Nothing like what platform will it run on, how large values can it handle, what are the data structures it is going to use, what libraries does it have, etc. The software just gets the job done with the least effort on the user side. All the low level implementations are taken care by the software.  
+  A very good measure would be that the code for the algorithm that the user came up with, occupies lesser number of lines than the number of lines (s)he would use in plain language to explain it to a colleague, and the code is just as understandable as the natural language.
 
 1. What are your hobbies, aside from coding? **Tell us a little about yourself** that isn't reflected in the rest of your application. What do you want to do with your life (if you have any idea)?  
   I love tweaking, if that's a hobby. I have changed so many things with my Ubuntu system that a fresh install of Ubuntu feels like a completely different flavour of Linux. I love Linux and Ubuntu :heart:. I had dual-booted my system with Ubuntu and Windows(only for gaming :stuck_out_tongue_winking_eye:), but I feel more at home with Ubuntu. I also love playing badminton.  
@@ -324,7 +331,9 @@ http://docs.ruby-lang.org/en/2.0.0/README_EXT.html
 
   I also have this crazy idea, a vision more appropriately, that I want to realise in the future. I also think of making a job for me out of this idea and work full time. More like a startup.
 
-1. What else do you think we should have asked but didn't? **Propose a question of your own and answer it here.**
+1. What else do you think we should have asked but didn't? **Propose a question of your own and answer it here.**  
+How do you think your project helps the organisation? How do you see your project in the future?  
+  This project will set up a strong foundation for any symbolic manipulation library or ***"SymRuby"*** for that matter, to be built for Ruby in the future.
 
 1. **Bonus question:** One aim of the SciRuby foundation is to increase diversity in open source science software development.  How do we get more women interested in open source software development and science?  
   It is funny that there was a time when software design and programming were considered women's work and men were associated with hardware, engineers that built computers. But ironically, things have taken a huge turn and now there is a wider gender gap in the industry. But women did do good in software. The first computer programmer was a woman, Ada Lovelace! They sure are competent, and sometimes even better that the male counterparts. So, the question is what is keeping women away from open source software development?  
