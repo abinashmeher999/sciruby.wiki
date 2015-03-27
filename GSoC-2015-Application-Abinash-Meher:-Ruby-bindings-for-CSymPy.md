@@ -18,7 +18,7 @@
 
 1. Describe your **experience** with the following: Ruby, C, C++, other languages.  
   **Ruby** : Started coding one month back. Comfortable in using the language, but not as much as in C++.  
-  **C/C++** : Have been coding in these languages for past 2 years, and have been exposed to most of the features. I am very much comfortable working in C++.  
+  **C/C++** : Have been coding in these languages for past 2 years, and have been exposed to most of the features. I am very much comfortable working in C or C++.  
   **Java** : 6 months experience. I am fairly comfortable with Java. I have used this for completing assignments that also involve designing GUI.  
   **Python** : Little experience. I can very well read python code, but can't write it as fluently as Ruby.  
 
@@ -38,13 +38,14 @@
 
   I am going to stay here at the college for the whole summer (except for a few days). I don't have any commitments at my home too. Although my college starts from 10th of July, I will still be able to contribute full time since there won't be any exams or tests. Apart from that I don't see any other obstacles. These, in a sense, are not obstacles but some engagements.
 
-1. Please **propose a project** you would like to work on.  
+1. Please **propose a project** you would like to work on. 
+ 
 -----------------------------------------------------------------------------------------------------
 
 Ruby bindings to the CSymPy C++ symbolic library  
 ================================================  
 ### Motivation ###
-The motivation was to have a computer algebra system for Ruby. At the beginning, the idea was to use ruby wrapper for sage which uses Pynac [http://pynac.org/] for its symbolic manipulation (Pynac is a Python interfact to GiNaC (http://www.ginac.de/) and CLN), because it is much faster.  
+The motivation was to have a computer algebra system for Ruby. At the beginning, the idea was to use ruby wrapper for [sage](http://www.sagemath.org/) which uses [Pynac](http://pynac.org/) for its symbolic manipulation (Pynac is a Python interfact to [GiNaC](http://www.ginac.de/) and CLN), because it is much faster.  
 However, from the benchmarks, CSymPy is much faster than Pynac. The reason Pynac is slower is probably because it uses Sage's GMP functionality. In case of CSymPy there is no Python being called from the C++ code. The code is entirely in C++. It was for this reason that there's no need to worry about any potential Python overhead. It also allows us to use it from other languages, with the help of wrappers.  
 Another option was to wrap GiNaC directly, but CSymPy also seems to be a bit faster than GiNaC itself by now. The code has been designed in such a way so that one can play with various data structures and really make sure the code is fast.  
 There is one small limitation however. Compared to GiNaC, CSymPy is missing specialized polynomial
@@ -52,7 +53,7 @@ manipulation and series expansion and pattern matching, all of which are being w
 Execution
 ---------
 1. ***Tool to generate the wrappers***  
-  There were many choices like *Ruby inline*, *Rice*, *FFI*, *SWIG* and *manually* using *Ruby C API* . From the first 3 FFI seems to be the fastest as benchmarked in [this](https://www.amberbit.com/blog/2014/6/12/calling-c-cpp-from-ruby/) link. However, with the FFI method, we get a segfault at runtime
+  There were many choices like [*Ruby inline*](http://www.zenspider.com/ZSS/Products/RubyInline/), [*Rice*](http://www.ibm.com/developerworks/library/os-extendruby/), [*FFI*](https://github.com/ffi/ffi/wiki), [*SWIG*](http://www.swig.org/) and *manually* using [*Ruby C API*](http://silverhammermba.github.io/emberb/c/) . From the first 3 FFI seems to be the fastest as benchmarked in [this](https://www.amberbit.com/blog/2014/6/12/calling-c-cpp-from-ruby/) link. However, with the FFI method, we get a segfault at runtime
 while running Ruby tests (which we will be adding whatever tool we use). Here manual method is advantageous since it is compiled, so we immediately get a compile error on Travis if we change an interface in CSymPy, so we know we have to fix it, while merging the patch. It will be a huge comfort. Also, the manual method is preferred while dealing with a lot of pointers in the C++ code. Because either way we would end up doing as much work. Also the code is clearer in the manual method. With SWIG, C++ references are supported, but SWIG transforms them back into pointers, as mentioned [here](http://www.swig.org/Doc1.3/SWIGPlus.html#SWIGPlus_nn18). It's a feature that we might be needing some time later. So, going with the manual method seems the wisest.  
 
 2. ***File structure***  
@@ -102,7 +103,7 @@ Let's take an example C++ class, using one header file (Test.hpp) for demonstrat
   #endif
 
   static VALUE test_alloc(VALUE self);
-  static VALUE test_initialize(VALUE self)
+  static VALUE test_initialize(VALUE self);
   static VALUE test_testfunc(VALUE self);
   void test_delete(CTest *t);
 
@@ -170,11 +171,11 @@ Let's take an example C++ class, using one header file (Test.hpp) for demonstrat
       rb_define_method(c_test, "testfunc", test_testfunc, 0);
   }
   ```
-  I will be following the documentation for this from [README.EXT](https://github.com/ruby/ruby/blob/trunk/README.EXT). Also the [Chris Lalance's blog](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html).  
+  Since everything is not covered, you can refer to the documentation for this from [README.EXT](https://github.com/ruby/ruby/blob/trunk/README.EXT). Also the [Chris Lalancette's blog](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html).  
   
 
 5. ***`mkmf` and `extconf.rb`***  
-  The extconf.rb configures a Makefile that will build our extension based. The extconf.rb must check for the necessary functions, macros and shared libraries your extension depends upon. The extconf.rb must exit with an error if any of these are missing. It `require`s the `mkmf` or the MakeMakefile module for that matter.
+  The extconf.rb configures a Makefile that will build our extension based. The extconf.rb must check for the necessary functions, macros and shared libraries your extension depends upon. The extconf.rb must exit with an error if any of these are missing. It `require`s the `mkmf` or the MakeMakefile module for that matter. The `extconf.rb` would look like  
   ```ruby
 require 'mkmf'
 
@@ -233,17 +234,17 @@ create_makefile(extension_name)
   Ruby 2.1 introduced a generational garbage collector (called RGenGC). RGenGC (mostly) keeps
 compatibility.
 Generally, the use of the technique called [write barriers](http://en.wikipedia.org/wiki/Write_barrier) is required in extension libraries for
-generational GC (http://en.wikipedia.org/wiki/Garbage_collection_%28computer_science%29). RGenGC
+[generational GC](http://en.wikipedia.org/wiki/Garbage_collection_%28computer_science%29). RGenGC
 works fine without write barriers in extension libraries. However, caring about write barrier can improve the performance of the GC.  
   But we won't need to if we are using built-in types from Ruby C API. Most built-in types support write barrier. If we are using the `T_DATA` datatype from ruby, which doesn't have write barriers, we might have to write one. But that is strongly discouraged since writing write barriers are easy to introduce critical bugs and there is too much risk associated with it. We won't use `T_DATA` unless there's no other way.  
     For this to work properly it's advised [*not to touch the pointers directly*](http://docs.ruby-lang.org/en/2.1.0/README_EXT.html#label-Don-27t+touch+pointers+directly). Rather use the C-API's methods to acquire pointers to the internal data structures.  
   We will have to find a way to make this work with the `RCP` either the csympy implementation or `Teuchos` one.
 
 9. ***Ruby Interface***  
-  This is a crucial factor when it comes to writing a library for ruby. This project may not involve writing complete library but also it doesn't involve writing only the extensions. This also incorporates designing a proper interface that suits the style of coding in Ruby. Again, this can't be achieved at once, but will require feedback from people who use the wrappers. I would like to have the wrappers have a rubyish interface. However, This is a long term process. My first goal would be to clone the C++ wrappers as faithfully as I can, and then second would be to improve upon the base design, incorporating things like blocks, procs, mixins, named methods, etc. that are characteristic of ruby. The latter might require writing additional classes. For the time being, I will follow the ruby convention of naming the methods and variables (e.g. ending with `?`, etc.).  
+  This is a crucial factor when it comes to writing a library for ruby. This project may not involve writing complete library but also it doesn't involve writing only the extensions. This also incorporates designing a proper interface that suits the style of coding in Ruby. Again, this can't be achieved at once, but will require feedback from people who use the wrappers. I sure would like to have the wrappers have a rubyish interface. However, This is a long term process. My first goal would be to clone the C++ wrappers as faithfully as I can, and then second would be to improve upon the base design, incorporating things like blocks, procs, mixins, named methods, etc. that are characteristic of ruby. The latter might require writing additional classes. For the time being, I will follow the ruby convention of naming the methods and variables (e.g. ending with `?`, etc.).  
     
 10. ***Making this a gem***  
-  Making this available as a gem will make it very easy to install. The ease of installation can be very important factor when it comes to user engagement. User will have the choice if he wants to install the wrappers along with csympy or only the wrappers(in case he has csympy already). A check can be included to automate this. We will also need a functionality to just compile the extensions separately than the library.
+  Making this available as a gem will make it very easy to install. The ease of installation can be very important factor when it comes to user engagement. User will have the choice if (s)he wants to install the wrappers along with csympy or only the wrappers(in case he has csympy already). A check can be included to automate this. We will also need a functionality to just compile the extensions separately than the library.
 
 ### Tools I am going to use ###
   I am using a system dual-booted with Ubuntu 14.04.2 LTS and Windows 8.1. Following are the configurations on my machine  
@@ -267,7 +268,7 @@ I am using RVM to manage the ruby versions in my system. Besides that, I will be
 - **Rake-compiler**  
   rake-compiler is a set of rake tasks for automating extension building. Rake eases the process of making extensions by its `'rake/extensiontask'`. If a proper project structure is followed, generating extensions requires only a few lines of code.
 - **RSpec**  
-  RSpec tests it the way a developer would like it to, to make sure all works as he intended them. More like the unit tests. Whereas, Cucumber tests it the way a client/consumer would expect from the software. Like the integration tests. Most of the places, people suggest that both go hand in hand. But since the underlying C++ code is tested elsewhere, integration testing won't be needed.
+  RSpec tests it the way a developer would like it to, to make sure all works as (s)he intended them. More like the unit tests. Whereas, Cucumber tests it the way a client/consumer would expect from the software. Like the integration tests. Most of the places, people suggest that both go hand in hand. But since the underlying C++ code is tested elsewhere, integration testing won't be needed.
 - **Bundler**  
   Bundler provides a consistent environment for Ruby projects by tracking and installing the exact gems and versions that are needed. It ensures that the gems you need are present in development, staging, and production.  
 - **RDoc**  
@@ -353,27 +354,30 @@ Timeline (tentative)
 --------------------------------------------------------------------------------------------------------  
 
 
-1. What is one long-term vision for something you'd like scientific software to be able to do.  Think big picture, not necessarily realistic in the short term.  
+9. What is one long-term vision for something you'd like scientific software to be able to do.  Think big picture, not necessarily realistic in the short term.  
   A time when the software is so intelligent that the programmer/user need not worry about anything other than the algorithm (s)he is going to use. Nothing like what platform will it run on, how large values can it handle, what are the data structures it is going to use, what libraries does it have, etc. The software just gets the job done with the least effort on the user side. All the low level implementations are taken care by the software.  
   A very good measure would be that the code for the algorithm that the user came up with, occupies lesser number of lines than the number of lines (s)he would use in plain language to explain it to a colleague, and the code is just as understandable as the natural language.
 
-1. What are your hobbies, aside from coding? **Tell us a little about yourself** that isn't reflected in the rest of your application. What do you want to do with your life (if you have any idea)?  
+10. What are your hobbies, aside from coding? **Tell us a little about yourself** that isn't reflected in the rest of your application. What do you want to do with your life (if you have any idea)?  
   I love tweaking, if that's a hobby. I have changed so many things with my Ubuntu system that a fresh install of Ubuntu feels like a completely different flavour of Linux. I love Linux and Ubuntu :heart:. I had dual-booted my system with Ubuntu and Windows(only for gaming :stuck_out_tongue_winking_eye:), but I feel more at home with Ubuntu. I also love playing badminton.  
 
   My thought process is usually different from my friends. Sometimes I think a lot, and can be lost in contemplation, if not brought back to the real world. I keep getting ideas, and my friends usually ask me if I have any idea to work on. I bring new insight to the conversations. Incomplete knowledge fuels my curiosity.  
 
   I also have this crazy idea, a vision more appropriately, that I want to realise in the future. I also think of making a job for me out of this idea and work full time. More like a startup.
 
-1. What else do you think we should have asked but didn't? **Propose a question of your own and answer it here.**  
+11. What else do you think we should have asked but didn't? **Propose a question of your own and answer it here.**  
 How do you think your project helps the organisation? How do you see your project in the future?  
-  This project will set up a strong foundation for any symbolic manipulation library or ***"SymRuby"*** for that matter, to be built for Ruby in the future. CSymPy is fast and is very apt to start the work with. I have also come across GlucSym [http://www.mathweb.org/wiki/GlucSym], which is an unpublished Ruby-to-GiNaC bridge from 2008. But this interface might be the impulse the Ruby community needed to have a fully functional symbolic manipulation library. After all Ruby is a Very High Level Language!  
+  This project will set up a strong foundation for any symbolic manipulation library or ***"SymRuby"*** for that matter, to be built for Ruby in the future. CSymPy is fast and is very apt to start the work with. I have also come across [GlucSym](http://www.mathweb.org/wiki/GlucSym), which is an unpublished Ruby-to-GiNaC bridge from 2008.  
+  But this interface(my project) might be the impulse the Ruby community needed to have a fully functional symbolic manipulation library. After all Ruby is a Very High Level Language! It will soon be needing such libraries.  
   For me, I would be glad if someone uses the library for her/his project!
 
-1. **Bonus question:** One aim of the SciRuby foundation is to increase diversity in open source science software development.  How do we get more women interested in open source software development and science?  
+12. **Bonus question:** One aim of the SciRuby foundation is to increase diversity in open source science software development.  How do we get more women interested in open source software development and science?  
   It is funny that there was a time when software design and programming were considered women's work and men were associated with hardware, engineers that built computers. But ironically, things have taken a huge turn and now there is a wider gender gap in the industry. But women did do good in software. The first computer programmer was a woman, Ada Lovelace! They sure are competent, and sometimes even better that the male counterparts. So, the question is what is keeping women away from open source software development?  
   Much of it can be attributed to the expectations that our society has imposed on us. The stereotypes, and the way the kids are upbrought. Even the media, has played a huge role in partially categorising jobs. Even parents play a huge role in the career decision.  
   Where making a difference seems difficult, what we *can* do is create an environment as welcoming as possible for everyone. A few things we can do are:  
+
   - **Using gender neutral language**  
-    In our conversations, we avoid use of words that in any way imply that it's being addressed to a guy or a girl. Even if a situation arises, we can use words like '(s)he' or ['xe'](http://en.wiktionary.org/wiki/xe)( if we feel like being nerdy). This way if any of the new contributors is going through the conversations, (s)he doesn't feel out of place.
+    In our conversations, we avoid use of words that in any way imply that it's being addressed to a guy or a girl. Even if a situation arises, we can use words like '(s)he' or ['xe'](http://en.wiktionary.org/wiki/xe)( if we feel like being nerdy). This way if any of the new contributors is going through the conversations, (s)he doesn't feel out of place.  
+
   - **Encourage the current women developers share their experience informally in social media**  
   If one of my friends share's about a wonderful experience that (s)he had, on his/her facebook timeline or any other social media for that matter, I would definitely want to know more about it and want to try it out. Even I, myself came to know about GSoC from social media. This can prove very effective in neutralising the image today's media imposes. Because people ought to believe what their friend says more than the TV.
