@@ -332,23 +332,22 @@ Timeline (tentative)
   - I will try to include the functionality that csympy currently lacks but will most likely get as a result of the GSoC. I will be able to contribute during my semester, but not as effectively as during the summer. This could be completed by end of winter(December) holidays.  
 
 ### Relevant Issues/ Discussions and References  
-https://groups.google.com/forum/#!topic/sciruby-dev/vIgrXnI5eq8  
-https://groups.google.com/forum/#!topic/sciruby-dev/iVRxZX4m7cU/discussion  
-https://groups.google.com/forum/#!searchin/sciruby-dev/csympy/sciruby-dev/Cb59l2sFlhU/nqptwJFjRGgJ  
-https://www.amberbit.com/blog/2014/6/12/calling-c-cpp-from-ruby/  
-http://www.swig.org/Doc1.3/SWIGPlus.html#SWIGPlus_nn18  
-https://github.com/sympy/csympy/issues/413  
-http://stackoverflow.com/questions/14815274/calling-c-class-method-from-c  
-http://isocpp.org/wiki/faq/mixing-c-and-cpp  
-http://stackoverflow.com/questions/2203023/how-to-call-a-c-class-and-its-method-from-a-c-file  
-http://stackoverflow.com/questions/1588788/wrapping-c-class-api-for-c-consumption  
-http://docs.ruby-lang.org/en/2.1.0/README_EXT.html#label-Basic+Knowledge  
-http://silverhammermba.github.io/emberb/c/  
-http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html  
-http://guides.rubygems.org/gems-with-extensions/  
-https://github.com/rake-compiler/rake-compiler  
-http://blog.brianguthrie.com/2011/03/29/when-to-use-rspec-when-to-use-cucumber/  
-http://bundler.io/  
+[1]  https://groups.google.com/forum/#!topic/sciruby-dev/vIgrXnI5eq8  
+[2]  https://groups.google.com/forum/#!topic/sciruby-dev/iVRxZX4m7cU/discussion  
+[3]  https://groups.google.com/forum/#!searchin/sciruby-dev/csympy/sciruby-dev/Cb59l2sFlhU/nqptwJFjRGgJ  
+[4]  [Calling C/C++ from Ruby ](https://www.amberbit.com/blog/2014/6/12/calling-c-cpp-from-ruby/)  
+[5]  [SWIG and C++ - References and Pointers](http://www.swig.org/Doc1.3/SWIGPlus.html#SWIGPlus_nn18)  
+[6]  [File structure for Ruby extension #413](https://github.com/sympy/csympy/issues/413)  
+[7]  [Calling C++ class method from C](http://stackoverflow.com/questions/14815274/calling-c-class-method-from-c)  
+[8]  [How to mix C and C++](http://isocpp.org/wiki/faq/mixing-c-and-cpp)   
+[9]  [Wrapping C++ class API for C consumption](http://stackoverflow.com/questions/1588788/wrapping-c-class-api-for-c-consumption)  
+[10] [README.EXT Documentation](http://docs.ruby-lang.org/en/2.1.0/README_EXT.html#label-Basic+Knowledge)  
+[11] [The Definitive Guide to Ruby's C API](http://silverhammermba.github.io/emberb/c/)  
+[12] [Chris Lalancette's blog - Writing Ruby extensions in C](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-1.html)  
+[13] [Gems with Extensions](http://guides.rubygems.org/gems-with-extensions/)  
+[14] [rake-compiler - Github](https://github.com/rake-compiler/rake-compiler)  
+[15] [Brian Guthre's blog - When to use RSpec, when to use Cucumber](http://blog.brianguthrie.com/2011/03/29/when-to-use-rspec-when-to-use-cucumber/)  
+[16] [Bundler](http://bundler.io/)  
 
 
 --------------------------------------------------------------------------------------------------------  
