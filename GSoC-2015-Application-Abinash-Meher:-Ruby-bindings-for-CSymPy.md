@@ -34,9 +34,18 @@
 
 1. What **other commitments** do you have this summer aside from GSoC? What obstacles do you foresee this summer as far as contributing the full forty hours per week during the GSoC period?
   - *7 Days* for [The 23rd Annual Intelligent Ground Vehicle Competition](http://www.igvc.org/) from June 5 - 8. (3 Days for travel making it from 3 to 9)  
-  - *5 Days* for [IISc Undergraduate Summer School on Computer Science](https://www.facebook.com/IISc.CSA.UGSummerSchool.2014) most probably from June 24 - 28.  
+  - *5 Days* for [IISc Undergraduate Summer School on Computer Science](https://www.facebook.com/IISc.CSA.UGSummerSchool.2014) most probably from June 24 - 28. Might not be held this time. No announcements so far. 
 
   I am going to stay here at the college for the whole summer (except for a few days). I don't have any commitments at my home too. Although my college starts from 10th of July, I will still be able to contribute full time since there won't be any exams or tests. Apart from that I don't see any other obstacles. These, in a sense, are not obstacles but some engagements.
+
+1. Are you planning any fun vacations this summer?  
+  The only fun I will have this summer is by coding and by the company of friends who will be staying back at college for some projects. Apart from that I don't have any fun vacations planned.  
+
+1. How many classes are you taking this summer?  
+  I am not taking any classes this summer.
+
+1. Do you have any other employment this summer?  
+  I am not doing any summer project or going for an internship(if that is what you mean). The only engagements are the commitments that I have mentioned above.
 
 1. Please **propose a project** you would like to work on. 
  
