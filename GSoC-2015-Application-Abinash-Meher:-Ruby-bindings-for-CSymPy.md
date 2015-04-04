@@ -45,7 +45,7 @@
   I am not taking any classes this summer.
 
 1. Do you have any other employment this summer?  
-  I am not doing any summer project or going for an internship(if that is what you mean). The only engagements are the commitments that I have mentioned above.
+  I am not doing any summer project or going for an internship(if that is what you mean). The only engagements I have are the commitments that I have mentioned above.
 
 1. Please **propose a project** you would like to work on. 
  
