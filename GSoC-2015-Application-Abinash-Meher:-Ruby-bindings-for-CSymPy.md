@@ -34,7 +34,7 @@
 
 1. What **other commitments** do you have this summer aside from GSoC? What obstacles do you foresee this summer as far as contributing the full forty hours per week during the GSoC period?
   - *7 Days* for [The 23rd Annual Intelligent Ground Vehicle Competition](http://www.igvc.org/) from June 5 - 8. (3 Days for travel making it from 3 to 9)  
-  - *5 Days* for [IISc Undergraduate Summer School on Computer Science](https://www.facebook.com/IISc.CSA.UGSummerSchool.2014) most probably from June 24 - 28. Might not be held this time. No announcements so far. 
+  - ~~*5 Days* for [IISc Undergraduate Summer School on Computer Science](https://www.facebook.com/IISc.CSA.UGSummerSchool.2014) most probably from June 24 - 28. Might not be held this time. No announcements so far.~~ Seems I am ineligible. 
 
   I am going to stay here at the college for the whole summer (except for a few days). I don't have any commitments at my home too. Although my college starts from 10th of July, I will still be able to contribute full time since there won't be any exams or tests. Apart from that I don't see any other obstacles. These, in a sense, are not obstacles but some engagements.
 
@@ -219,7 +219,7 @@ create_makefile(extension_name)
   *Please see [Part-9](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-9.html) and [Part-10](http://clalance.blogspot.in/2011/01/writing-ruby-extensions-in-c-part-10.html) of this blog for more information about interfacing `Array`s and `Hash`s.*
 
 7. ***Exception Handling***  
-  All the C++ code that is to be interfaced will have to be wrapped with a C function first, to be used with the Ruby C API. However in C, there doesn't seem to be a way to handle the exceptions that the underlying C++ code might throw. Therefore all the exceptions will have to be handled in the underlying C++ code itself. Since the ruby C API defined exceptions can also be called from C++ the idea is to catch the exceptions from the underlying C++ code and rethrow it with `rb_raise` after copying the required information from the exception passed. This is possible beacause they are compiled with a cpp compiler. For example, let's say that the member function `Test::test_func()` throws an exception. This is how we will be changing the `TestWrapper.cc` file
+  All the C++ code that is to be interfaced will have to be wrapped with a C function first, to be used with the Ruby C API. However in C, there doesn't seem to be a way to handle the exceptions that the underlying C++ code might throw. Therefore all the exceptions will have to be handled in the underlying C++ code itself. Since the ruby C API defined exceptions can also be called from C++ the idea is to catch the exceptions from the underlying C++ code and rethrow it with `rb_raise` after copying the required information from the exception passed. This is possible because they are compiled with a cpp compiler. For example, let's say that the member function `Test::test_func()` throws an exception. This is how we will be changing the `TestWrapper.cc` file
   ```cpp
   //the previous function definition of test_testfunc will be replaced by
   static VALUE test_testfunc(VALUE self) {
@@ -247,7 +247,14 @@ Generally, the use of the technique called [write barriers](http://en.wikipedia.
 works fine without write barriers in extension libraries. However, caring about write barrier can improve the performance of the GC.  
   But we won't need to if we are using built-in types from Ruby C API. Most built-in types support write barrier. If we are using the `T_DATA` datatype from ruby, which doesn't have write barriers, we might have to write one. But that is strongly discouraged since writing write barriers are easy to introduce critical bugs and there is too much risk associated with it. We won't use `T_DATA` unless there's no other way.  
     For this to work properly it's advised [*not to touch the pointers directly*](http://docs.ruby-lang.org/en/2.1.0/README_EXT.html#label-Don-27t+touch+pointers+directly). Rather use the C-API's methods to acquire pointers to the internal data structures.  
-  We will have to find a way to make this work with the `RCP` either the csympy implementation or `Teuchos` one.
+
+  While using the C API, there won't be the need to '*mark*' each data we define, if they are defined following the proper allocation framework(Given in the [Ruby Hacking Guide](https://ruby-hacking-guide.github.io/gc.html)) using `Data_Wrap_Struct()` and `Data_Get_Struct()`, or using the given ruby C functions for that purpose, like `rb_class_new_instance()`. The functions mark them internally, and is taken care of automatically by the GC. 
+
+  Also, there will be issues because of the optimizing C compilers. Since they are not designed with conservative GC in mind, they might optimize away the original `VALUE` even when the code depends on it. Also sometimes a variable might get GC'ed when we don't want it to. To prevent such *premature GC*, we will use `RB_GC_GUARD()` macro which comes with Ruby C API and needs to be called after the last usage of the variable. There might be times when this doesn't work, like when the `VALUE`s are in the heap storage and we do not want them on the stack for the time they are not to be GC'ed, we can hack the functions in API to mark them for the time and develop our own functions to do this, like `NM_GC_(UN)REGISTER` functions in `NMatrix`. 
+ 
+  Also, there might be times when we are sure that a particular object is not needed anymore and can be GC'ed `rb_gc_force_recycle()` can be invoked. It let's users mention explicitly to collect a particular object.   
+  
+  I don't think that the RCP(either the Teuchos or the csympy implementation) used in csympy will interfere with the wrappers, since they are used with the underlying C++ functions to be wrapped. We still cannot eliminate the possibility.
 
 9. ***Ruby Interface***  
   This is a crucial factor when it comes to writing a library for ruby. This project may not involve writing complete library but also it doesn't involve writing only the extensions. This also incorporates designing a proper interface that suits the style of coding in Ruby. Again, this can't be achieved at once, but will require feedback from people who use the wrappers. I sure would like to have the wrappers have a rubyish interface. However, This is a long term process. My first goal would be to clone the C++ wrappers as faithfully as I can, and then second would be to improve upon the base design, incorporating things like blocks, procs, mixins, named methods, etc. that are characteristic of ruby. The latter might require writing additional classes. For the time being, I will follow the ruby convention of naming the methods and variables (e.g. ending with `?`, etc.).  
@@ -272,6 +279,8 @@ abinashmeher999@JARVIS:~$ rdoc --version
 rdoc 3.9.5
 abinashmeher999@JARVIS:~$ rvm --version
 rvm 1.26.10 (latest) by Wayne E. Seguin <wayneeseguin@gmail.com>, Michal Papis <mpapis@gmail.com> [https://rvm.io/]
+abinashmeher999@JARVIS:~$ valgrind --version
+valgrind-3.10.0.SVN
 ```
 I am using RVM to manage the ruby versions in my system. Besides that, I will be using vim as my primary text editor. Apart from that I will be using the following
 - **Rake-compiler**  
@@ -282,6 +291,8 @@ I am using RVM to manage the ruby versions in my system. Besides that, I will be
   Bundler provides a consistent environment for Ruby projects by tracking and installing the exact gems and versions that are needed. It ensures that the gems you need are present in development, staging, and production.  
 - **RDoc**  
   For documentation of code and tests. I would also like to look into to generate ri(ruby interactive) documentation if time permits.
+- **Valgrind**  
+  Valgrind is a tool suite that automatically detects many memory and thread related problems with an application. It's composed of few tools, each designed to track different kind of problems like detect bad memory usage, detect memory leaks, profile heap usage, etc. This will prove to be a very useful to check for memory leaks from the extension code. I wil be using it to check for memory leaks in the C code.
   
 
 Timeline (tentative)
@@ -358,6 +369,9 @@ Timeline (tentative)
 [14] [rake-compiler - Github](https://github.com/rake-compiler/rake-compiler)  
 [15] [Brian Guthre's blog - When to use RSpec, when to use Cucumber](http://blog.brianguthrie.com/2011/03/29/when-to-use-rspec-when-to-use-cucumber/)  
 [16] [Bundler](http://bundler.io/)  
+[17] [Garbage Collection | Ruby Hacking Guide](https://ruby-hacking-guide.github.io/gc.html)  
+[18] [GC Management Changes (also list/yale inject rank, slicing bugfixes) #160](https://github.com/SciRuby/nmatrix/pull/160)  
+[19] [Figure out a way for exception handling with C wrappers #418](https://github.com/sympy/csympy/issues/418)   
 
 
 --------------------------------------------------------------------------------------------------------  
@@ -370,7 +384,7 @@ Timeline (tentative)
 10. What are your hobbies, aside from coding? **Tell us a little about yourself** that isn't reflected in the rest of your application. What do you want to do with your life (if you have any idea)?  
   I love tweaking, if that's a hobby. I have changed so many things with my Ubuntu system that a fresh install of Ubuntu feels like a completely different flavour of Linux. I love Linux and Ubuntu :heart:. I had dual-booted my system with Ubuntu and Windows(only for gaming :stuck_out_tongue_winking_eye:), but I feel more at home with Ubuntu. I also love playing badminton.  
 
-  My thought process is usually different from my friends. Sometimes I think a lot, and can be lost in contemplation, if not brought back to the real world. I keep getting ideas, and my friends usually ask me if I have any idea to work on. I bring new insight to the conversations. Incomplete knowledge fuels my curiosity.  
+  My thought process is usually different from my friends. Sometimes I think a lot, and can be lost in contemplation, if not brought back to the real world. I keep getting ideas, and my friends often come to me for some brainstorming. I bring new insight to the conversations. Incomplete knowledge fuels my curiosity.  
 
   I also have this crazy idea, a vision more appropriately, that I want to realise in the future. I also think of making a job for me out of this idea and work full time. More like a startup.
 
@@ -389,4 +403,7 @@ How do you think your project helps the organisation? How do you see your projec
     In our conversations, we avoid use of words that in any way imply that it's being addressed to a guy or a girl. Even if a situation arises, we can use words like '(s)he' or ['xe'](http://en.wiktionary.org/wiki/xe)( if we feel like being nerdy). This way if any of the new contributors is going through the conversations, (s)he doesn't feel out of place.  
 
   - **Encourage the current women developers share their experience informally in social media**  
-  If one of my friends share's about a wonderful experience that (s)he had, on his/her facebook timeline or any other social media for that matter, I would definitely want to know more about it and want to try it out. Even I, myself came to know about GSoC from social media. This can prove very effective in neutralising the image today's media imposes. Because people ought to believe what their friend says more than the TV.
+  If one of my friends share's about a wonderful experience that (s)he had, on his/her facebook timeline or any other social media for that matter, I would definitely want to know more about it and want to try it out. Even I, myself came to know about GSoC from social media. This can prove very effective in neutralising the image today's media imposes. Because people ought to believe what their friend says more than the TV.  
+
+  - **Programs like Summer of Code for Women**  
+  [**Rails Girls Summer of Code**](http://railsgirlssummerofcode.org/) is a similar endeavour to get more women interested in Open Source. RGSoC is a program that funds and supports women around the world to work full-time for three months on Open Source projects. Participants speak at conferences, attend developer events, and get in touch with the wider Open Source community.
