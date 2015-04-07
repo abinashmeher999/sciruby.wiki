@@ -340,7 +340,7 @@ The project will consist of four phases.
   - I don't know everybody yet, neither did I get enough time to know at least a few developers in the community before the application. This will be a great time to get to know everybody and the fellow students. My summer vacation will start from 29th of April.  
 
 #### Week 2 
-  - I can get up to speed by reading the documentation and getting to know the practices followed in the community. While I don't claim to know how to use the tools that I mentioned, this will be the time to learn it. 
+  - I can get up to speed by reading the documentation and getting to know the practices followed in the community. While I don't claim to know how to use the tools that I mentioned, this will be the time, I learn them. 
   - I will also use this time to read the documentation for the tools I will be using, so that I know how to use them properly and am aware of the best way to achieve the result and make informed decisions. 
 
 #### Week 3  
@@ -356,37 +356,39 @@ The project will consist of four phases.
   - Defining some additional MACROs for GC as discussed above.  Also documenting the code.
   
 #### Week 6
-  - This weel involves writing the implementations/function declarations for the ruby-wrapper C header files in `src/ruby`(the ones that use Ruby C API). This will also include having proper exception handling along with the guarantee they provide, and looking for places where GC might prematurely collect.
+  - This week involves writing the implementations/function declarations for the ruby-wrapper C header files in `src/ruby`(the ones that use Ruby C API). This will also include having proper exception handling along with the guarantee they provide, and looking for places where GC might prematurely collect.
   - Some custom data types might need making custom classes and that would require writing *write barriers*.
-  - Documenting the implementation, exception handling and the guarantees. //
+  - This will also involve documenting the implementation.
 
 #### Week 7
-  - Writing the actual Ruby wrappers in the `Init_csympy` method. Defining module, classes and methods.
+  - I will completely devote this week to writing the actual Ruby wrappers in the `Init_csympy` function, the function that will initialise the module. This function will contain calls to the Ruby C API functions to define the module, the classes and their methods.
   
 #### Week 8
-  - Configuring the `extconf.rb` using `FLANN`'s `extconf.rb` as a model.
-  - Exhaustively cover all the `rake` tasks that would be needed for the building of extensions and the tests.
+  - I will devote this week to configure the `extconf.rb` using `FLANN`'s `extconf.rb` as a model, and extensively cover all the `rake` tasks that would be needed for the building of extensions and the tests.
+  - The remaining time will be devoted to integrating making of ruby extensions from `cmake`, by invoking `rake` from `cmake`. So that the building of extensions can be checked by travis.
 
-#### Testing and Week 9
-  - Find any problems (if there) in compilation of extensions, fix them and make sure the extensions are being built.  
-  - Integrating making of ruby extensions from `cmake`, by invoking `rake` from `cmake`.
+#### Testing and Week 9    
+  - This week will involve writing the unit tests and carrying them out using RSpec.
+  - Special tests that involve writing the possible memory leaking piece of code and running it in a loop, and checking the memory usage during that period. More details [here](http://www.holymonkey.com/how-to-find-and-fix-a-memory-leak-in-a-ruby-c-extension.html). Valgrind might be useful for this.
+  - Also automating the above tests.
 
 #### Testing and Week 10 
-  - Writing and carrying out tests using RSpec.
-  - Making sure garbage collection works properly. Finding and fixing memory leaks.
-  - Might need to go back to make some changes to accommodate the coding style in ruby.  
+  - After writing the tests, bugs and errors are sure to pop up. This week will be devoted to fix them. This includes finding and fixing memory leaks and making sure garbage collection works properly. I might have to delve deeper into garbage collection in order to fix the problem. This might involve using low level functions in API as a hack. 
+  - The rest of the time I will devote to make improvements in the interface, the way they will be called from Ruby code, trying to accommodate the ruby coding style with the function calls.  
 
-#### Week 11
-  - Packaging the code in a gem
-  - Make it ready for publication to the rubygems.
+#### Packaging and Week 11
+  - This week I will devote to making this project a gem, that will check if all the dependencies are met on the system to be installed. If not, it might provide the libraries of csympy that can be used to build the extensions or ask the user to resolve them.
+  - Following the [procedure](http://guides.rubygems.org/publishing/) I will publish this gem to the rubygems.org, so that it can be easily installed from command line.
+  - I will also test the installation on all platforms using Travis.
 
 #### Buffer Period and Week 12 and 13
-  - cleaning up the code, fixing bugs, documentation
+  This week is the buffer and a precaution for everything that might delay the completion. This will mostly involve
+  - cleaning up the code and refactoring, fixing bugs and documentation
   - addition of more tests, examples and everything that's pending
   - Make sure the installation works on all systems
 
 #### Note: 
-  During the whole GSoC, I will be blogging weekly about my progress and experience at [this blog](https://codeandquote.wordpress.com/).
+  During the whole GSoC, I will be blogging weekly about my progress and experience at [this blog](https://codeandquote.wordpress.com/). The timeline might seem sparse as at this moment I am not able to judge how much time each work is going to take. If something is finished before time, I will proceed to the next part. Also there is the buffer period in case a bug pushes things down the line.
 
 #### Post GSoC
   - I will try to write some benchmarks for the ruby wrappers if the time permits and any of the buffer period in still left.
