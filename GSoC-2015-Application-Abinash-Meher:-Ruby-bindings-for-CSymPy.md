@@ -238,6 +238,7 @@ create_makefile(extension_name)
       }
   }
   ```
+  This is not final, please refer [here](https://github.com/sympy/csympy/issues/418) for an ongoing discussion.
  
 8. ***Garbage Collection***  
   Ruby 2.1 introduced a generational garbage collector (called RGenGC). RGenGC (mostly) keeps
@@ -297,28 +298,67 @@ I am using RVM to manage the ruby versions in my system. Besides that, I will be
 
 Timeline (tentative)
 --------------------
+The project will consist of four phases.  
+  1. ***Phase 1 : Writing the C wrappers***  
+  Estimated time: 2 Weeks  
+  The first step would be to write pure C wrappers for the C++ code, so that we create some reusable code since we are interfacing through C, that can be used for some other languages. This will involve  
+- writing function declarations in header files,  
+- their definitions in source files,  
+- creating new structs maybe,  
+- error handling (returning error codes) and  
+- documentation.
+  2. ***Phase 2 : Writing the Ruby wrappers***  
+  Estimated time: 3 Weeks  
+  This will be the code that will be in C and will use Ruby C API to interface the created pure C functions to Ruby. This will involve 
+- writing function declarations in header files,   
+- writing their definitions in source files,   
+- exception handling (raising exceptions in Ruby),  
+- managing garbage collection,  
+- defining module, its classes and methods in `Init_csympy` and  
+- configuring `extconf.rb`  
+- documentation
+  3. ***Phase 3 : Writing the Tests (RSpec)***  
+  Estimated time: 2.5 Weeks  
+  This the phase where we test that our code is working and not leaking memory. If anything is wrong, we make sure that the extension is working. This involves  
+- Setting up the rake tasks,  
+- Invoking `rake` commands from `cmake`,  
+- Writing tests using RSpec  
+- Checking for memory leaks using Valgrind
+- Fixing bugs
+  4. ***Phase 4 : Packaging and Wrap up***  
+  Estimated time: 1.5 Weeks  
+  In this phase, we make the set of extensions readily available to be installed and used. The rest of the time is used to do cleanup of code, and fixing bugs. This involves  
+- Clean up and refactoring, if needed
+- Fixing bugs
+- Packaging it as a gem
+- Making sure it works and installs for all platforms
+- Publishing the gem to [rubygems.org](http://guides.rubygems.org/publishing/)  
 
+  I have kept 2 weeks at the beginning for Community bonding and learning the things that I am yet to learn, and 2 weeks at the end as a buffer time, to compensate for my 8 day absence and catching up.
+    
 #### Community Bonding period (27th April - 24th May) and Week 1  
   - I don't know everybody yet, neither did I get enough time to know at least a few developers in the community before the application. This will be a great time to get to know everybody and the fellow students. My summer vacation will start from 29th of April.  
 
 #### Week 2 
-  - I can get up to speed by reading the documentation and getting to know the practices followed in the community. I will also use this time to read the documentation for the tools I will be using, so that I am aware of the best way to achieve the result and make informed decisions. 
+  - I can get up to speed by reading the documentation and getting to know the practices followed in the community. While I don't claim to know how to use the tools that I mentioned, this will be the time to learn it. 
+  - I will also use this time to read the documentation for the tools I will be using, so that I know how to use them properly and am aware of the best way to achieve the result and make informed decisions. 
 
 #### Week 3  
-  - Task will be to make the header files, that contain the C function prototypes with `extern "C"`, the C wrappers. These will go to the folder `src/c`. 
-  - Documentation of the above functions. 
+  - This week will be dedicated to make the header files in `src/c`(the place for pure C wrappers), that contain the C function prototypes with `extern "C"`, with C++ code in them. The interface between C and C++. 
+  - Also I will prefer to document the functions.
 
-#### Week 4  
-  - Task will be to write the header files, that contain the C function prototypes for the Ruby wrappers, these will not be the same as the earlier ones since these will use the Ruby C API. These will go to the folder `src/ruby`. 
-  - Documentation of the wrappers. 
+#### Week 4
+  - This week has, writing the function definition for the declarations in the header files for the pure C wrappers. Error handling will be done the [standard way](http://stackoverflow.com/questions/385975/error-handling-in-c-code) upon catching any exceptions. This part *won't use* Ruby C API.
+  - Also documenting it on the go.    
 
 #### Week 5
-  - Writing the function definition for the declarations in the header files for the pure C wrappers. I am still to come up with handling exceptions in pure C wrappers. 
-  - Documenting it on the go. 
- 
+  - This week's task will be to write the header files, that contain the C function prototypes for the Ruby wrappers. These will go to the folder `src/ruby`. These will not be the same as the earlier ones since these will use the Ruby C API.  
+  - Defining some additional MACROs for GC as discussed above.  Also documenting the code.
+  
 #### Week 6
-  - Writing the implementations/function declarations for the ruby wrapper header files in `src/ruby`. Having proper exception handling along with the guarantee they provide.
-  - Documenting the implementation, exception handling and the guarantees. 
+  - This weel involves writing the implementations/function declarations for the ruby-wrapper C header files in `src/ruby`(the ones that use Ruby C API). This will also include having proper exception handling along with the guarantee they provide, and looking for places where GC might prematurely collect.
+  - Some custom data types might need making custom classes and that would require writing *write barriers*.
+  - Documenting the implementation, exception handling and the guarantees. //
 
 #### Week 7
   - Writing the actual Ruby wrappers in the `Init_csympy` method. Defining module, classes and methods.
