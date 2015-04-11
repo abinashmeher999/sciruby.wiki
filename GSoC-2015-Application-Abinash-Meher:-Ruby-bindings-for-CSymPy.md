@@ -301,6 +301,107 @@ I am using RVM to manage the ruby versions in my system. Besides that, I will be
 
 Timeline (tentative)
 --------------------
+### New Proposed Timeline  
+  The new timeline is inspired by Test-Driven Development that will break down the entire task of writing wrappers into modules that can be subsequently tested and deployed as they develop, into a minimal gem. This way we can get feedback early. This will involve writing the tests before writing the code. These tests will set short term goals for the wrappers. After the tests pass, they can be directly merged with the codebase and hence to the gem.  
+
+  The whole task can be divided into 5 phases, each with their short-term goal/test to achieve. The phases consist of one or more units that can be introduced as a feature to the gem which we will build upon. And the tests that the code should pass, will be divided as one test file for each unit.  
+
+  Before the phases begin, some preparations will also be done for setting up the basic framework of the wrappers and the units will be subsequently added after that.  
+
+  Also each of the units will involve first writing the tests, then writing the function declaration for the pure C wrappers and their definition, then writing the C ruby wrappers declaration and definition, and finally writing them in the `Init_csympy()`. In short, I will be going through the cycle of my old timeline for each of these units.  
+
+  I will use the [test files](https://github.com/sympy/csympy/tree/master/csympy/tests) for the python wrappers as a reference. They have given a vague idea on how to proceed.  
+  Documenting them are an obvious task.  
+
+  1. ***Phase 1 : `Symbol`, its dependent classes and Parsing***  
+  Estimated time: 2 Weeks  
+- After this, the gem will support `Symbol` class and classes like `Integer`, `Rational` and `Complex` .  
+- The gem will also support parsing of strings as expressions of symbols.  
+- The corresponding test files will be the RSpec equivalent of `test_symbol.py`, `test_integer.py` and `test_sympify.py`.
+
+  2. ***Phase 2 : `arit` and `subs`***  
+  Estimated time: 2 Weeks  
+- The gem will support all the arithmetic operations like addition, multiplication and exponentiation of symbols.
+- It will also support substitution of one symbol by other symbols. Might be useful for evaluation of expressions later.
+- The corresponding test files will be the RSpec equivalent of `test_arit.py` and `test_subs.py`.  
+
+  3. ***Phase 3 : `eval` and `functions`***  
+  Estimated time: 2 Weeks  
+- After this, the gem will support evaluation of expressions by substituting symbols with numbers.
+- It will also support `function_symbols`, and all the arithmetic operations on functions. It will also support derivative of them.
+- I will also add the trigonometric functions after the above. However, we may need a different test files for them.
+- The corresponding test files will be the RSpec equivalent of `test_eval.py` and `test_functions.py`.  
+
+  **Till Mid-Term I would have covered upto `eval`/evaluation of expressions. That's the minimum target. If possible I would like to finish this early to concentrate on later parts.**
+
+  4. ***Phase 4 : `matrices`***  
+  Estimated time: 2 Weeks  
+- After this, it will support symbolic operations on the elements of matrices.  
+- As well as arithmetic operations on matrices that have symbols.
+- The corresponding test files will be the RSpec equivalent of `test_matrices.py`.  
+
+  5. ***Phase 5 : `ntheory`***  
+  Estimated time: 2 Weeks  
+- This will add support for all the functions corresponding to number theory in csympy, like `mod`, `quotient`, `quotient_mod`, `mod_inverse`, etc.  
+- These will also support operations like `lcm`, `gcd`, finding primes, etc.
+- The corresponding test files will be the RSpec equivalent of `test_ntheory.py`.  
+
+
+  I have kept 2 weeks at the beginning for Community bonding and learning the things that I am yet to learn, and 2 weeks at the end as a buffer time, to compensate for my 8 day absence and catching up.
+    
+#### Community Bonding period (27th April - 24th May) and Week 1  
+  - I don't know everybody yet, neither did I get enough time to know at least a few developers in the community before the application. This will be a great time to get to know everybody and the fellow students. My summer vacation will start from 29th of April.  
+  - The remaining time will be devoted to integrating making of ruby extensions from `cmake`, by invoking `rake` from `cmake`. So that the building of extensions can be checked by travis. Travis is already integrated with csympy.
+
+#### Week 2 
+  - I can get up to speed by reading the documentation and getting to know the practices followed in the community. While I don't claim to know how to use the tools that I mentioned, this will be the time, I learn them. 
+  - I will also use this time to read the documentation for the tools I will be using, so that I know how to use them properly and am aware of the best way to achieve the result and make informed decisions.  
+  - I will also set a dummy gem with no functionality so that the functionalities are added as they are interfaced. The gem will be published after 2 weeks from now.
+
+#### Week 3  
+  - This week I will write tests and interface `Symbol` class and other dependent classes like `Integer`, `Complex` and `Rational`.
+
+#### Week 4
+  - This week I will be working to achieve *Parsing* to symbols from text. Tests will precede this. 
+  - Also start working on the arithmetic operations.   
+
+#### Week 5
+  - This week will be devoted towards supporting arithmetic operations with symbols and testing them.
+  - Start writing the tests for `subs`. 
+  
+#### Week 6
+  - This week will be devoted to supporting substitution with symbols in expressions. 
+  - If time is left I will start working on `function_symbols` and evaluation of expressions.
+
+#### Week 7
+  - Writing target tests and interfacing `eval` that will make evaluation of expressions possible. If this finishes early I can start on `function_symbols`, because other trigonometric functions might will take more time.
+  - By the end of this week, for the Mid-term the gem will have the functionality for all the above phases.
+  
+#### Week 8
+  - I will write target tests for the trigonometric functions, substitution of `function_symbols` and many more. Then implement the all the C and Ruby wrapper for them just like the previous ones. 
+
+#### Week 9  and Week 10  
+  - This week will be dedicated to achieve arithmetic operations with `matrices` that have symbols as their elements. 
+  - The rest of the week will be devoted to implement the features tested in `test_ntheory.py`. They are a bunch of features and we might need to use a bit of our buffer week too.
+
+#### Week 11  
+  - These two weeks will mainly focus on interfacing the number theory and like functions. However, I still aim to cover some part of this earlier. Because one week might not be enough as I have written in the phase description. 
+  - This will most probably be covered within this week. If not, I will extend it to the Buffer period.
+
+#### Buffer Period and Week 12 and 13
+  This week is the buffer and a precaution for everything that might delay the completion. This will mostly involve
+  - cleaning up the code and refactoring, fixing bugs and documentation
+  - addition of more tests, examples and everything that's pending
+  - Make sure the installation works on all systems
+
+#### Note: 
+  During the whole GSoC, I will be blogging weekly about my progress and experience at [this blog](https://codeandquote.wordpress.com/). The timeline might seem sparse as at this moment I am not able to judge how much time each work is going to take. If something is finished before time, I will proceed to the next part. Also there is the buffer period in case a bug pushes things down the line.
+
+#### Post GSoC
+  - I will try to write some benchmarks for the ruby wrappers if the time permits and any of the buffer period in still left.
+  - I will try to include the functionality that csympy currently lacks but will most likely get as a result of the GSoC. I will be able to contribute during my semester, but not as effectively as during the summer. This could be completed by end of winter(December) holidays.  
+
+### Previous Timeline (for reference)
 The project will consist of four phases.  
   1. ***Phase 1 : Writing the C wrappers***  
   Estimated time: 2 Weeks  
